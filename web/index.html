@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="/vendor/three.module.min.js">
-<link rel="stylesheet" href="/app.css?v=20">
+<link rel="stylesheet" href="/app.css?v=21">
 <link rel="stylesheet" href="/type.css?v=3">
 <script defer src="/vendor/gsap.min.js"></script>
 <script defer src="/vendor/ScrollTrigger.min.js"></script>
@@ -41,11 +41,12 @@
       <a href="/scan" data-page>Scan</a>
       <a href="/docs" data-page>Docs</a>
       <a class="m-only" href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener" data-page>Source code (MIT)</a>
+      <a class="m-only" href="https://www.npmjs.com/package/elapsen" target="_blank" rel="noopener" data-page>npm</a>
       <a class="m-only" href="https://x.com/elapsenink" target="_blank" rel="noopener" data-page>X</a>
     </nav>
     <span class="nav-rule" aria-hidden="true"></span>
     <a class="oss" href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener" title="Elapsen is open source (MIT). Read the code on GitHub."><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>Open source</span></a>
-    <a class="icon-btn" href="https://x.com/elapsenink" target="_blank" rel="noopener" aria-label="Elapsen on X" title="Elapsen on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon-btn" href="https://www.npmjs.com/package/elapsen" target="_blank" rel="noopener" aria-label="Elapsen on npm" title="npm package: npx elapsen"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a><a class="icon-btn" href="https://x.com/elapsenink" target="_blank" rel="noopener" aria-label="Elapsen on X" title="Elapsen on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
     <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="pill-nav"><span></span><span></span><b class="sr">Menu</b></button>
     <a class="btn btn-ink btn-sm" href="/play">Playground <i class="ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
   </div>
@@ -398,7 +399,7 @@
       </div>
       <div><h4>Start</h4><ul><li><a href="#guide">Beginner guide</a></li><li><a href="/play">Playground</a></li><li><a href="#start">Build a command</a></li><li><a href="/fund">Fund your account</a></li></ul></div>
       <div><h4>Learn</h4><ul><li><a href="#about">What is Elapsen</a></li><li><a href="#engine">How a session works</a></li><li><a href="#rules">Node specification</a></li><li><a href="/docs">Docs</a></li><li><a href="#faq">FAQ</a></li></ul></div>
-      <div><h4>The node</h4><ul><li><a href="#network">Live numbers</a></li><li><a href="#record">Latest receipts</a></li><li><a href="/scan">Elapsen Scan</a></li><li><a href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener">Source code (MIT)</a></li><li><a href="https://x.com/elapsenink" target="_blank" rel="noopener">X</a></li></ul></div>
+      <div><h4>The node</h4><ul><li><a href="#network">Live numbers</a></li><li><a href="#record">Latest receipts</a></li><li><a href="/scan">Elapsen Scan</a></li><li><a href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener">Source code (MIT)</a></li><li><a href="https://www.npmjs.com/package/elapsen" target="_blank" rel="noopener">npm package</a></li><li><a href="https://x.com/elapsenink" target="_blank" rel="noopener">X</a></li></ul></div>
     </div>
     <div class="specs">
       <div><b>0.0004 USDC</b><span>Per started second</span></div>
