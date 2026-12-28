@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+/data/
+site/data/
+contracts/artifacts/
+contracts/cache/
+*.log

@@ -1,0 +1,16 @@
+/* ELAPSEN · type, for every page: Newsreader for headings, Hanken Grotesk for reading, JetBrains Mono for numbers and code. */
+@font-face { font-family: "Newsreader"; src: url(/fonts/newsreader.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url(/fonts/hanken-grotesk.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(/fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root { --sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; --dw: 400; --dls: -0.024em; --dls-s: -0.012em; --brand-w: 500; --brand-s: 23px; }
+
+body, body.pg, body.pg-docs { font-family: var(--sans); letter-spacing: 0; }
+.hero h1, .h2, .page-head h1, .auth-card h1, .how .solid h3, .agents-h, .st b, .bal b,
+body.pg h1, body.pg-docs h1, body.pg-docs h2 { font-family: var(--display); font-weight: var(--dw); letter-spacing: var(--dls); }
+.step h3, .card h3, .tbl h3, .pane-h h2, body.pg .card h2, body.pg .rr h2, body.pg-docs h3,
+body.pg .tile b, body.pg .meter b { font-family: var(--display); font-weight: var(--dw); letter-spacing: var(--dls-s); }
+.step h3 { font-size: clamp(24px, 2.2vw, 30px); }
+.card h3 { font-size: 22px; } .tbl h3 { font-size: 19px; } body.pg .card h2, body.pg .rr h2 { font-size: 21px; }
+.brand, body.pg .logo, body.pg-docs .brand { font-family: var(--display); font-weight: var(--brand-w); font-size: var(--brand-s); letter-spacing: -0.02em; }

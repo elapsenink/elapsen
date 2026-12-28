@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs · Elapsen</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#d4dbd4">
+<meta name="description" content="How to run commands on Elapsen Cloud, fund an account, and verify signed receipts.">
+<link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+:root{--bg:#000;--card:#0c0c0d;--card2:#131314;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#f4f4f5;--body:#b9b9be;--mute:#8b8b8f;--dim:#5d5d62;--acc:#8fd8d2}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--body);font:400 14.5px/1.6 "Inter Tight",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* top bar, same as the landing page */
+.nav{position:sticky;top:0;z-index:20;background:rgba(3,4,5,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;max-width:1120px;margin:0 auto;padding:0 24px}
+.brand{display:flex;align-items:center;gap:.45em;font:600 17px "Inter Tight",sans-serif;letter-spacing:-.02em;color:#fff}
+.brand img{width:26px;height:26px;display:block}
+.brand small{font:500 13px "Inter Tight",sans-serif;color:var(--dim);margin-left:.4em;letter-spacing:0}
+.nav .r{display:flex;align-items:center;gap:18px;font:500 13px "Inter Tight",sans-serif;color:#e6e7e9}
+.nav .r a:hover{color:#fff}
+.ico{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#d6d6da;transition:background .15s,color .15s}
+.ico svg{width:16px;height:16px;fill:currentColor}
+a.ico:hover{background:rgba(255,255,255,.08);color:#fff}
+.ico.soon{color:var(--dim);cursor:default}
+.nav .cta{padding:.45em 1em;border-radius:999px;border:1px solid rgba(255,255,255,.55)}
+.nav .cta:hover{background:rgba(255,255,255,.1)}
+
+/* layout */
+.page{display:grid;grid-template-columns:188px minmax(0,1fr);gap:56px;max-width:1120px;margin:0 auto;padding:40px 24px 96px}
+.side{position:sticky;top:96px;align-self:start;font-size:13.5px}
+.side p{margin:0 0 8px;color:var(--dim);font-size:12.5px}
+.side a{display:block;padding:5px 10px;margin-left:-10px;border-radius:6px;color:var(--mute)}
+.side a:hover{color:#fff;background:rgba(255,255,255,.04)}
+.side a.on{color:#fff;background:rgba(255,255,255,.06)}
+main{max-width:720px;min-width:0}
+h1{margin:0;font:500 34px/1.1 "Inter Tight",sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.lede{margin:12px 0 0;font-size:16px;color:var(--mute);max-width:600px}
+section{padding-top:40px;margin-top:40px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;margin-top:8px}
+h2{margin:0 0 10px;font:500 21px/1.25 "Inter Tight",sans-serif;letter-spacing:-.02em;color:var(--ink)}
+h3{margin:24px 0 6px;font:500 15px "Inter Tight",sans-serif;color:var(--ink)}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:18px}
+li{margin:3px 0}
+li::marker{color:var(--dim)}
+:not(pre)>code{font-size:.88em;padding:.12em .38em;border-radius:5px;background:var(--card2);border:1px solid var(--line);color:#e2e2e6;white-space:nowrap}
+pre{position:relative;margin:10px 0 14px;padding:13px 15px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:12.8px;line-height:1.6;color:#d8d8dc;overflow-x:auto}
+pre .c{color:var(--dim)}
+pre .o{color:var(--acc)}
+.copy{position:absolute;top:8px;right:8px;font:500 11.5px "Inter Tight",sans-serif;color:var(--mute);background:var(--card2);border:1px solid var(--line2);border-radius:6px;padding:3px 8px;cursor:pointer;opacity:0;transition:opacity .15s}
+pre:hover .copy,.copy:focus-visible{opacity:1}
+.copy:hover{color:#fff}
+table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:13.5px}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12.5px}
+td:first-child{white-space:nowrap;padding-right:18px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:14px 0 4px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.facts div{background:var(--card);padding:12px 14px}
+.facts b{display:block;font:500 15px "Inter Tight",sans-serif;color:var(--ink)}
+.facts span{font-size:12.5px;color:var(--mute)}
+.note{padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13.5px;color:var(--mute)}
+.note b{color:#e6e6ea;font-weight:500}
+main a.l{color:#fff;border-bottom:1px solid var(--line2)}
+main a.l:hover{border-color:#fff}
+footer{border-top:1px solid var(--line);padding:28px 24px 40px;color:var(--dim);font-size:13px}
+footer .wrap{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer nav{display:flex;gap:22px}
+footer a:hover{color:#fff}
+
+@media (max-width:860px){
+  .page{grid-template-columns:minmax(0,1fr);gap:0;padding-top:20px}
+  main{min-width:0}
+  :not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+  .side{position:sticky;top:56px;z-index:5;display:flex;gap:4px;overflow-x:auto;margin:0 -24px 8px;padding:10px 24px;background:rgba(0,0,0,.92);border-bottom:1px solid var(--line);scrollbar-width:none}
+  .side p{display:none}
+  .side a{flex:none;margin:0}
+  .facts{grid-template-columns:1fr 1fr}
+  .nav .r .star{display:none}
+}
+@media (max-width:520px){
+  .nav .wrap{padding:0 16px}.page{padding-left:16px;padding-right:16px}.side{margin:0 -16px 8px;padding:10px 16px}
+  .nav .r{gap:8px}.brand small{display:none}.nav .cta{padding:.4em .8em}
+  h1{font-size:28px}
+  td:first-child{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="/pages.css?v=4">
+<link rel="stylesheet" href="/type.css?v=3">
+</head>
+<body class="pg-docs">
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 200 200" aria-hidden="true"><path data-ink fill="currentColor" d="M80.5 69.96a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM54.48 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM106.52 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM128.1 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM79.5 24.43a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM30.9 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM5.07 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM14.06 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM53.68 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM105.32 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM144.94 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM153.93 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM119.37 72.2C120.7 60.75 129.05 55.71 140.07 60.76L128.21 40.05C126.98 52.11 118.42 56.76 107.87 52.11ZM111.6 54.28C106.44 50.46 106.41 45.04 111.9 41.12L88.1 41.12C93.59 45.04 93.56 50.46 88.4 54.28ZM92.13 52.11C81.58 56.76 73.02 52.11 71.79 40.05L59.93 60.76C70.95 55.71 79.3 60.75 80.63 72.2ZM66.24 97.12C55.66 101.7 47.12 96.99 45.98 84.92L33.98 105.54C45.03 100.58 53.35 105.67 54.59 117.13ZM54.61 112.81C53.88 119.19 49.2 121.93 43.06 119.13L54.96 139.75C55.61 133.03 60.32 130.35 66.21 132.91ZM62.46 130.76C71.76 137.57 72.02 147.31 62.19 154.4L86.05 154.32C76.17 147.3 76.36 137.55 85.61 130.68ZM114.39 130.68C123.64 137.55 123.83 147.3 113.95 154.32L137.81 154.4C127.98 147.31 128.24 137.57 137.54 130.76ZM133.79 132.91C139.68 130.35 144.39 133.03 145.04 139.75L156.94 119.13C150.8 121.93 146.12 119.19 145.39 112.81ZM145.41 117.13C146.65 105.67 154.97 100.58 166.02 105.54L154.02 84.92C152.88 96.99 144.34 101.7 133.76 97.12Z"/><path data-ore fill="#f3aa3c" d="M91.8 100a8.2 8.2 0 1 0 16.4 0a8.2 8.2 0 1 0 -16.4 0Z"/></svg>Elapsen<small>Docs</small></a>
+  <div class="r">
+    <a href="/play">Playground</a><a href="/scan">Scan</a>
+    <span class="nav-rule" aria-hidden="true"></span><a class="ic" href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Open source (MIT): read the code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a><a class="ic" href="https://x.com/elapsenink" target="_blank" rel="noopener" aria-label="Elapsen on X" title="Elapsen on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="cta" href="/fund">Fund account</a>
+  </div>
+</div></header>
+
+<div class="page">
+  <nav class="side" aria-label="On this page">
+    <p>On this page</p>
+    <a href="#quickstart">Quickstart</a>
+    <a href="#cloud">Run in the cloud</a>
+    <a href="#mcp">Agents (MCP)</a>
+    <a href="#fund">Fund your account</a>
+    <a href="#limits">Sandbox limits</a>
+    <a href="#commands">Commands</a>
+    <a href="#receipts">Receipts</a>
+    <a href="#sdk">SDK</a>
+    <a href="#api">HTTP API</a>
+  </nav>
+
+  <main>
+    <h1>Elapsen docs</h1>
+    <p class="lede">Wrap any command, pay only for the seconds it ran, and get back a receipt signed by the node that ran it.</p>
+
+    <section id="quickstart">
+      <h2>Quickstart</h2>
+      <p>Needs Node 18.17 or newer. The package has no dependencies.</p>
+<pre><code><span class="c"># run once without installing</span>
+npx elapsen run -- echo hello
+
+<span class="c"># or install the command</span>
+npm install -g elapsen</code></pre>
+      <p>Without <code>--cloud</code> the command runs on your own machine. Seconds are metered and the receipt is signed for real, but no money moves (<code>settlement: local</code>). Use it to see how billing works on your own machine.</p>
+<pre><code>$ elapsen run --budget 2.00 -- python scraper.py
+<span class="o">✓</span> session opened   0x7f3a…c21e
+⧗ metered   412s  ████████████  0.1648 USDC
+<span class="o">✓</span> receipt signed   ~/.elapsen/receipts/0x7f3a….json
+<span class="o">✓</span> settled 0.1648 USDC · refund 1.8352 USDC (local run: metered and signed, no funds moved)</code></pre>
+    </section>
+
+    <section id="cloud">
+      <h2>Run in the cloud</h2>
+      <p>Your account is the ed25519 key the CLI creates at <code>~/.elapsen/node.key</code>. There is no sign-up and no API key: every request is signed with that key.</p>
+      <p class="note"><b>Free trial.</b> A new account gets <b>0.02 USDC</b> of free time on its first request to the node, about 50 seconds of sandbox, once. Run <code>elapsen account --cloud</code> and then any <code>elapsen run --cloud</code> command to try a real session before you deposit.</p>
+<pre><code><span class="c"># --cloud sends the command to the Elapsen node</span>
+elapsen account --cloud  <span class="c"># your account id and balance</span>
+elapsen run --cloud --worker python --budget 0.05 -- python -c "print(6*7)"
+
+<span class="c"># or set it once for every command</span>
+export ELAPSEN_CLOUD=https://elapsen.cloud</code></pre>
+      <ul>
+        <li>Opening a session holds the budget from your balance. Stopping it pays for the seconds the sandbox was up and returns the rest.</li>
+        <li>When the budget runs out the sandbox is destroyed.</li>
+        <li>Workers: <code>shell</code> (POSIX sh), <code>python</code> (3.12), <code>node</code> (24).</li>
+        <li>To run several commands, wrap them in one shell: <code>elapsen run --worker shell -- sh -c 'cmd1; cmd2'</code>.</li>
+        <li>No install needed to try it: the <a class="l" href="/play">Playground</a> makes a key in your browser, runs your code in the sandbox and checks the receipt.</li>
+        <li>Every closed session is listed on <a class="l" href="/scan">Elapsen Scan</a>, where the receipt is verified in your browser. The CLI and the MCP server print its link after each cloud run.</li>
+        <li>Anyone can check the node: <a class="l" href="https://elapsen.cloud/v1/node">/v1/node</a> (rate, limits, vault), <a class="l" href="https://elapsen.cloud/v1/stats">/v1/stats</a> (sessions run, seconds metered, deposits, recent receipts) and <code>/v1/receipts/&lt;session&gt;</code> for any closed session. <code>elapsen verify</code> takes that URL.</li>
+      </ul>
+    </section>
+
+    <section id="mcp">
+      <h2>Agents (MCP)</h2>
+      <p>Elapsen is also an MCP server. Add it to Claude Code, Claude Desktop, Cursor or any MCP client, and the agent can rent a sandbox on its own: run code, pay by the second, and get a verified receipt back, with no command typed by you.</p>
+<pre><code><span class="c"># Claude Code</span>
+claude mcp add elapsen -- npx -y elapsen mcp
+
+<span class="c"># Claude Desktop, Cursor and others: print the JSON block for your client</span>
+npx elapsen mcp setup</code></pre>
+      <table>
+        <tr><th>Tool</th><th>What the agent gets</th></tr>
+        <tr><td><code>elapsen_run</code></td><td>One-shot: runs <code>code</code> (python, node or sh) or a <code>command</code> in a sealed sandbox. Can upload input <code>files</code> and bring <code>outputs</code> back. Returns stdout, stderr, exit code, seconds billed, paid and refund, and the receipt, already verified.</td></tr>
+        <tr><td><code>elapsen_session_open</code></td><td>Opens a sandbox that stays up across calls, for multi-step work. Billed per second while open, closed after 2 idle minutes.</td></tr>
+        <tr><td><code>elapsen_exec</code></td><td>Runs code or a command in an open session. <code>/work</code> is kept between calls; takes <code>files</code> and <code>outputs</code> too.</td></tr>
+        <tr><td><code>elapsen_session_close</code></td><td>Closes the session, pays the seconds, refunds the rest and returns the verified receipt.</td></tr>
+        <tr><td><code>elapsen_account</code></td><td>Account id, balance, free trial, rate, workers and how to fund.</td></tr>
+        <tr><td><code>elapsen_quote</code></td><td>The price of a number of seconds, before spending anything.</td></tr>
+        <tr><td><code>elapsen_verify</code></td><td>Checks any receipt by session id, URL or JSON.</td></tr>
+        <tr><td><code>elapsen_receipts</code></td><td>The latest receipts on this machine.</td></tr>
+      </table>
+      <p><b>Files.</b> <code>files</code> places inputs in <code>/work</code> before the run (text <code>content</code>, or a <code>local_path</code> on your machine, 512 KB per call). <code>outputs</code> lists paths to bring back: each is saved under <code>~/.elapsen/files/&lt;session&gt;/</code>, and text files up to 64 KB also come back inline. Paths must stay inside <code>/work</code>.</p>
+      <p class="note"><b>Spend cap.</b> Each <code>elapsen_run</code> may hold at most <b>0.10 USDC</b> (250 seconds) by default, so an agent cannot spend more per run than you allow. Change it with <code>elapsen mcp --max-budget 0.50</code> or <code>ELAPSEN_MAX_BUDGET</code>. The account is the same key the CLI uses, and a new account starts with the 0.02 USDC trial.</p>
+    </section>
+
+    <section id="fund">
+      <h2>Fund your account</h2>
+      <p>Balances are paid in USDC on Ink through the ElapsenVault contract. The node credits your account after 3 confirmations.</p>
+      <h3>In the browser</h3>
+      <p>Run <code>elapsen account</code> to get your account id, then open <a class="l" href="/fund">elapsen.cloud/fund</a>. Connect a wallet, approve USDC and deposit. The CLI also prints a link with your account already filled in.</p>
+      <h3>From a wallet or script</h3>
+      <p>Approve the vault for the amount, then call <code>deposit(bytes20 account, uint256 amount)</code>. USDC has 6 decimals, so 1 USDC is <code>1000000</code>.</p>
+      <table>
+        <tr><th>Item</th><th>Value</th></tr>
+        <tr><td>Chain</td><td>Ink (57073)</td></tr>
+        <tr><td>Vault</td><td>Shown on the <a class="l" href="/fund">fund page</a></td></tr>
+        <tr><td>Token</td><td>USDC <code>0x2D270e6886d130D724215A266106e6832161EAEd</code></td></tr>
+      </table>
+      <p class="note"><b>Deposits pay for compute on this node.</b> They cannot be withdrawn back to the depositor. Unused session budget always returns to your balance.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Sandbox limits</h2>
+      <p>Each session runs in its own bubblewrap sandbox: separate namespaces, a seccomp filter on kernel calls, a read-only system and a private <code>/work</code> folder that is deleted when the session stops.</p>
+      <div class="facts">
+        <div><b>0.0004 USDC</b><span>per second, per started second</span></div>
+        <div><b>2 USDC</b><span>largest budget per session</span></div>
+        <div><b>1 session</b><span>open at a time per account</span></div>
+        <div><b>150 MB · 0.5 CPU</b><span>memory and compute, 64 processes</span></div>
+        <div><b>No network</b><span>read-only root, writable <code>/work</code></span></div>
+        <div><b>2 minutes</b><span>idle sandboxes are closed</span></div>
+      </div>
+    </section>
+
+    <section id="commands">
+      <h2>Commands</h2>
+      <table>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>elapsen run -- &lt;cmd&gt;</code></td><td>Runs the command, meters it by the second, stops it when the budget runs out, signs a receipt. Takes <code>--budget</code>, <code>--worker</code>, <code>--cloud</code>.</td></tr>
+        <tr><td><code>elapsen account</code></td><td>Your account id. With a node: balance, deposits and recent sessions.</td></tr>
+        <tr><td><code>elapsen quote &lt;seconds&gt;</code></td><td>What that many seconds cost.</td></tr>
+        <tr><td><code>elapsen receipts</code></td><td>Every receipt on this machine, newest first. Add <code>--json</code> for scripts.</td></tr>
+        <tr><td><code>elapsen verify &lt;file&gt;</code></td><td>Checks a receipt's signature. Any edit to any field breaks it.</td></tr>
+        <tr><td><code>elapsen whoami</code></td><td>Your key's id and public key.</td></tr>
+        <tr><td><code>elapsen mcp</code></td><td>Starts the MCP server on stdio for an agent. <code>elapsen mcp setup</code> prints the config for your client.</td></tr>
+      </table>
+      <p><code>run</code> exits with the command's own exit code, or 124 when the budget ran out.</p>
+    </section>
+
+    <section id="receipts">
+      <h2>Receipts</h2>
+      <p>Every session ends in a JSON receipt saved under <code>~/.elapsen/receipts/</code>.</p>
+<pre><code>{
+  "session": "0x7f3a…c21e",
+  "worker": "python",
+  "seconds": 412,
+  "paid": "0.164800 USDC",
+  "refund": "1.835200 USDC",
+  "status": "completed",
+  "settlement": "ledger",
+  "output": "sha256:91c7…",
+  "node": { "id": "0xbf86…c85d", "pub": "MCow…" },
+  "sig": "5d0a…"
+}</code></pre>
+      <ul>
+        <li><code>output</code> is the sha256 of everything the command wrote to stdout and stderr, in order.</li>
+        <li><code>sig</code> is an ed25519 signature over the canonical JSON of every other field.</li>
+        <li><code>node.id</code> is derived from the node's public key, so a receipt cannot swap in another key.</li>
+      </ul>
+    </section>
+
+    <section id="sdk">
+      <h2>SDK</h2>
+<pre><code>import elapsen from "elapsen";
+
+const session = await elapsen.open({ worker: "python", seconds: 600, cloud: "https://elapsen.cloud" });
+const out = await session.exec("python main.py");   <span class="c">// { code, stdout, stderr }</span>
+const receipt = await session.stop();
+
+elapsen.verifyReceipt(receipt);                    <span class="c">// { ok: true }</span></code></pre>
+      <p><code>open</code> takes <code>budget</code> or <code>seconds</code>, plus an <code>onTick</code> callback. Leave out <code>cloud</code> to run locally.</p>
+    </section>
+
+    <section id="api">
+      <h2>HTTP API</h2>
+      <p>Base URL <code>https://elapsen.cloud</code>. The CLI and SDK sign requests for you.</p>
+      <table>
+        <tr><th>Endpoint</th><th>Returns</th></tr>
+        <tr><td><code>GET /v1/node</code></td><td>Node id, rate, workers, deposit details. Public.</td></tr>
+        <tr><td><code>GET /v1/account</code></td><td>Balance, held funds, deposits, recent sessions.</td></tr>
+        <tr><td><code>POST /v1/sessions</code></td><td>Opens a sandbox and holds the budget. Body <code>{worker, budget}</code>.</td></tr>
+        <tr><td><code>POST /v1/sessions/:id/exec</code></td><td>Runs <code>{cmd}</code>, output streamed as NDJSON.</td></tr>
+        <tr><td><code>POST /v1/sessions/:id/stop</code></td><td>Closes, settles, returns the signed receipt.</td></tr>
+        <tr><td><code>GET /v1/receipts/:id</code></td><td>A closed session's receipt. Public.</td></tr>
+      </table>
+      <p>Signed requests carry <code>x-elapsen-key</code>, <code>x-elapsen-ts</code>, <code>x-elapsen-nonce</code> and <code>x-elapsen-sig</code>, an ed25519 signature over <code>METHOD\nPATH\nTS\nNONCE\nsha256(body)</code>. Requests older than 60 seconds or with a reused nonce are refused.</p>
+    </section>
+  </main>
+</div>
+
+<footer><div class="wrap">
+  <span>Elapsen · per-second compute for agents</span>
+  <nav><a href="/">Home</a><a href="/fund">Fund</a></nav>
+</div></footer>
+
+<script>
+document.querySelectorAll("pre").forEach((pre) => {
+  const b = document.createElement("button"); b.className = "copy"; b.type = "button"; b.textContent = "Copy";
+  b.onclick = async () => {
+    const text = pre.querySelector("code").innerText.split("\n").filter((l) => !/^\s*#/.test(l)).join("\n").trim();
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Select and copy"; }
+    setTimeout(() => (b.textContent = "Copy"), 1400);
+  };
+  pre.appendChild(b);
+});
+const links = [...document.querySelectorAll(".side a")], secs = links.map((a) => document.querySelector(a.getAttribute("href")));
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+}), { rootMargin: "-20% 0px -70% 0px" });
+secs.forEach((s) => s && io.observe(s));
+</script>
+</body>
+</html>

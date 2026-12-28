@@ -1,0 +1,48 @@
+{
+  "name": "elapsen",
+  "version": "0.1.5",
+  "description": "Per-second compute for agents: run any command locally or in a Elapsen Cloud sandbox, pay for the seconds it ran, get a signed receipt.",
+  "type": "module",
+  "bin": {
+    "elapsen": "bin/elapsen.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "dev": "bash dev.sh"
+  },
+  "keywords": [
+    "agents",
+    "compute",
+    "sandbox",
+    "metering",
+    "receipts",
+    "ed25519",
+    "usdc",
+    "ink",
+    "cli",
+    "mcp",
+    "mcp-server"
+  ],
+  "author": "Elapsen",
+  "license": "MIT",
+  "homepage": "https://elapsen.cloud",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elapsenink/elapsen.git"
+  },
+  "bugs": {
+    "url": "https://github.com/elapsenink/elapsen/issues"
+  }
+}

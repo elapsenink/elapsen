@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Elapsen Scan</title>
+<meta name="description" content="Every sandbox session the Elapsen node has closed, with its signed receipt, checked in your browser.">
+<meta property="og:title" content="Elapsen Scan"><meta property="og:description" content="Every session, every second, every receipt. Verified in your browser, not by us.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#d4dbd4">
+<link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+:root{--bg:#030405;--panel:rgba(22,24,26,.72);--fg:#f4f4f5;--dim:#8a8d91;--faint:#5d6066;--line:rgba(255,255,255,.11);--sig:#8fe3d8;--warm:#f0b48c;--bad:#f0a08c;--sans:"Inter Tight",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(90% 50% at 85% -10%,rgba(240,180,140,.07),transparent 60%),radial-gradient(70% 40% at 0% 0%,rgba(143,227,216,.05),transparent 60%),var(--bg);min-height:100vh}
+a{color:var(--sig)}button,input{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:40px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:600 18px var(--sans);letter-spacing:-.02em;color:var(--fg);text-decoration:none}.logo img{width:30px;height:30px}
+.links{display:flex;gap:18px;font:500 14px var(--sans)}.links a{color:#9a9aa3;text-decoration:none}.links a:hover,.links a[aria-current]{color:var(--fg)}
+h1{font:600 clamp(30px,5vw,44px)/1.08 var(--sans);letter-spacing:-.03em;margin:0 0 10px}.lead{color:var(--dim);margin:0 0 28px;max-width:640px}
+.live{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--dim);margin-bottom:14px;letter-spacing:.04em}
+.live i{width:8px;height:8px;border-radius:8px;background:var(--sig);box-shadow:0 0 10px var(--sig);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.live i{animation:none}}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tile b{display:block;font:500 clamp(20px,2.6vw,26px)/1.15 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.tile span{font-size:12.5px;color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2{font:600 17px var(--sans);letter-spacing:-.01em;margin:0 0 4px}.card .sub{color:var(--dim);font-size:13px;margin:0 0 14px}
+form.find{display:flex;gap:10px}form.find input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:12px 13px;outline:0;font-family:var(--mono);font-size:13.5px}form.find input:focus{border-color:var(--sig)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#0a0a0a;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--fg)}.btn:focus-visible{outline:2px solid var(--sig);outline-offset:2px}.btn:disabled{opacity:.45;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font:500 12px var(--sans);color:var(--dim);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.06);font-family:var(--mono);font-size:13px;white-space:nowrap}tr.row{cursor:pointer}tr.row:hover td,tr.row:focus-visible td{background:rgba(255,255,255,.03)}tr.row:focus-visible{outline:none}
+td.num{text-align:right}th.num{text-align:right}.st{color:var(--sig)}.st.warn{color:var(--warm)}
+.scroll{overflow-x:auto}
+.empty{color:var(--dim);font-size:14px;padding:14px 2px}
+.verdict{display:flex;align-items:center;gap:14px;border-radius:14px;padding:16px 18px;margin-bottom:16px;border:1px solid var(--line)}
+.verdict .mark{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font:600 20px var(--sans);flex:none}
+.verdict.ok{background:rgba(143,227,216,.07);border-color:rgba(143,227,216,.4)}.verdict.ok .mark{background:rgba(143,227,216,.16);color:var(--sig)}
+.verdict.bad{background:rgba(240,160,140,.08);border-color:rgba(240,160,140,.45)}.verdict.bad .mark{background:rgba(240,160,140,.18);color:var(--bad)}
+.verdict.wait .mark{background:rgba(255,255,255,.06);color:var(--dim)}
+.verdict b{display:block;font:600 16px var(--sans)}.verdict span{color:var(--dim);font-size:13px}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kv div{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:rgba(0,0,0,.2);min-width:0}
+.kv b{display:block;font:500 13.5px var(--mono);overflow-wrap:anywhere}.kv span{font-size:12px;color:var(--dim)}
+.kv input{width:100%;background:transparent;border:0;border-bottom:1px dashed var(--warm);font:500 13.5px var(--mono);color:var(--warm);padding:0;outline:0}
+.execs{margin:14px 0 0;padding:0;list-style:none;font:12.5px/1.55 var(--mono)}.execs li{display:flex;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+.execs .c{color:var(--dim);flex:none;width:64px;white-space:nowrap}.execs .t{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}.execs .t em{font-style:normal;color:var(--warm)}
+.tamper{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.tamper p{margin:0;color:var(--dim);font-size:13.5px;max-width:520px}
+.row2{display:flex;gap:10px;flex-wrap:wrap}
+.again{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid rgba(255,210,154,.35);border-radius:14px;padding:14px 16px;margin:0 0 16px;background:rgba(255,210,154,.05)}.again b{display:block;font-weight:600}.again span{color:var(--dim);font-size:13px}
+pre.raw{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:14px;font:12px/1.5 var(--mono);overflow:auto;max-height:360px;margin:14px 0 0}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.howto div{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(0,0,0,.2)}
+.howto b{display:block;font:600 14px var(--sans);margin-bottom:4px}.howto span{color:var(--dim);font-size:13px}.howto code{font:12.5px var(--mono);color:var(--fg)}
+.back{background:none;border:0;color:var(--dim);cursor:pointer;padding:0;margin-bottom:14px;font-size:14px}.back:hover{color:var(--fg)}
+.note{color:var(--faint);font-size:12.5px;margin-top:10px}
+@media (max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}.tiles .tile:last-child{grid-column:span 2}.kv{grid-template-columns:repeat(2,1fr)}.howto{grid-template-columns:1fr}}
+@media (max-width:480px){form.find{flex-direction:column}.kv{grid-template-columns:repeat(2,1fr)}td.hide,th.hide{display:none}}
+</style>
+<link rel="stylesheet" href="/pages.css?v=4">
+<link rel="stylesheet" href="/type.css?v=3">
+<script type="module" src="/scene.js?v=20"></script></head><body class="pg">
+<canvas id="world" data-scene="still" data-shot="2" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="wrap">
+<header><a class="logo" href="/"><svg viewBox="0 0 200 200" aria-hidden="true"><path data-ink fill="currentColor" d="M80.5 69.96a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM54.48 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM106.52 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM128.1 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM79.5 24.43a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM30.9 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM5.07 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM14.06 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM53.68 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM105.32 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM144.94 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM153.93 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM119.37 72.2C120.7 60.75 129.05 55.71 140.07 60.76L128.21 40.05C126.98 52.11 118.42 56.76 107.87 52.11ZM111.6 54.28C106.44 50.46 106.41 45.04 111.9 41.12L88.1 41.12C93.59 45.04 93.56 50.46 88.4 54.28ZM92.13 52.11C81.58 56.76 73.02 52.11 71.79 40.05L59.93 60.76C70.95 55.71 79.3 60.75 80.63 72.2ZM66.24 97.12C55.66 101.7 47.12 96.99 45.98 84.92L33.98 105.54C45.03 100.58 53.35 105.67 54.59 117.13ZM54.61 112.81C53.88 119.19 49.2 121.93 43.06 119.13L54.96 139.75C55.61 133.03 60.32 130.35 66.21 132.91ZM62.46 130.76C71.76 137.57 72.02 147.31 62.19 154.4L86.05 154.32C76.17 147.3 76.36 137.55 85.61 130.68ZM114.39 130.68C123.64 137.55 123.83 147.3 113.95 154.32L137.81 154.4C127.98 147.31 128.24 137.57 137.54 130.76ZM133.79 132.91C139.68 130.35 144.39 133.03 145.04 139.75L156.94 119.13C150.8 121.93 146.12 119.19 145.39 112.81ZM145.41 117.13C146.65 105.67 154.97 100.58 166.02 105.54L154.02 84.92C152.88 96.99 144.34 101.7 133.76 97.12Z"/><path data-ore fill="#f3aa3c" d="M91.8 100a8.2 8.2 0 1 0 16.4 0a8.2 8.2 0 1 0 -16.4 0Z"/></svg>Elapsen</a>
+<nav class="links"><a href="/play">Play</a><a href="/scan" aria-current="page">Scan</a><a href="/docs">Docs</a><span class="nav-rule" aria-hidden="true"></span><a class="ic" href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Open source (MIT): read the code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a><a class="ic" href="https://x.com/elapsenink" target="_blank" rel="noopener" aria-label="Elapsen on X" title="Elapsen on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></nav></header>
+
+<main id="home">
+  <div class="live"><i></i>LIVE · elapsen.cloud · <span id="upd">loading</span></div>
+  <h1>Elapsen Scan</h1>
+  <p class="lead">Every sandbox session the node has closed, with the receipt it signed. Open one and your browser checks the signature itself, so you do not have to take our word for it.</p>
+  <div class="tiles" aria-live="polite">
+    <div class="tile"><b id="t-sessions">-</b><span>sessions closed</span></div>
+    <div class="tile"><b id="t-seconds">-</b><span>seconds metered</span></div>
+    <div class="tile"><b id="t-paid">-</b><span>USDC paid for compute</span></div>
+    <div class="tile"><b id="t-accounts">-</b><span>accounts (keys)</span></div>
+    <div class="tile"><b id="t-rate">-</b><span>USDC per second</span></div>
+  </div>
+  <section class="card">
+    <h2>Check a receipt</h2>
+    <p class="sub">Paste a session id or a receipt link. The CLI and the MCP server print both after every run.</p>
+    <form class="find" id="find"><input id="q" placeholder="0x… session id, or https://elapsen.cloud/v1/receipts/0x…" spellcheck="false" autocomplete="off" aria-label="Session id or receipt link"><button class="btn">Open receipt</button></form>
+    <div class="note" id="findmsg" role="status"></div>
+  </section>
+  <section class="card">
+    <h2>Latest sessions</h2>
+    <p class="sub">Newest first. Select a row to open its receipt.</p>
+    <div class="scroll"><table><thead><tr><th>Closed</th><th>Session</th><th class="hide">Worker</th><th class="num">Seconds</th><th class="num">Paid (USDC)</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="empty" id="empty" hidden>No sessions yet.</div>
+  </section>
+  <section class="card">
+    <h2>What a receipt proves</h2>
+    <p class="sub">Three checks, all done on this page with your browser's own crypto.</p>
+    <div class="howto">
+      <div><b>Who signed it</b><span>The node id must equal the first 20 bytes of sha256 of the public key inside the receipt.</span></div>
+      <div><b>Nothing was edited</b><span>The ed25519 signature covers every field: seconds, price, commands, output hash. Change one digit and it fails.</span></div>
+      <div><b>Same answer offline</b><span>Run <code>npx elapsen verify &lt;link&gt;</code> on your machine and get the same result.</span></div>
+    </div>
+  </section>
+</main>
+
+<main id="one" hidden>
+  <button class="back" id="back">← All sessions</button>
+  <h1 id="r-title">Receipt</h1>
+  <p class="lead" id="r-lead"></p>
+  <div class="verdict wait" id="verdict"><div class="mark">…</div><div><b>Checking the signature</b><span>in your browser</span></div></div>
+  <div class="again" id="again" hidden><div><b>Run it again</b><span>The same commands in a fresh sandbox from your browser, then its output fingerprint next to this one.</span></div><a class="btn" id="againbtn">Run it again</a></div>
+  <section class="card">
+    <div class="kv" id="fields"></div>
+    <ul class="execs" id="execs"></ul>
+    <div class="tamper">
+      <p id="tp">Try to fake it. Edit the seconds or the price below this line, then check again: the signature no longer matches.</p>
+      <div class="row2"><button class="btn ghost" id="edit">Edit a field</button><button class="btn" id="recheck" hidden>Check again</button><button class="btn ghost" id="restore" hidden>Restore</button></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Check it yourself</h2>
+    <p class="sub">The same receipt, verified on your own machine:</p>
+    <pre class="raw" id="cli"></pre>
+    <div class="row2" style="margin-top:12px"><button class="btn ghost" id="copy">Copy command</button><button class="btn ghost" id="dl">Download JSON</button><a class="btn ghost" id="rawlink" target="_blank" rel="noopener">Raw from the node</a></div>
+  </section>
+</main>
+</div>
+<script>
+const $=(i)=>document.getElementById(i);
+const NODE="https://elapsen.cloud";
+const short=(h)=>h?h.slice(0,8)+"…"+h.slice(-6):"-";
+const num=(x,d=0)=>Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const ago=(iso)=>{const s=Math.max(0,(Date.now()-Date.parse(iso))/1000);return s<60?`${Math.floor(s)}s ago`:s<3600?`${Math.floor(s/60)}m ago`:s<86400?`${Math.floor(s/3600)}h ago`:`${Math.floor(s/86400)}d ago`};
+const amt=(s)=>String(s||"").split(" ")[0];
+const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get=async(p)=>{const r=await fetch(p,{cache:"no-store"});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||`HTTP ${r.status}`);return j};
+
+// the same canonical form the node signs: keys sorted at every level, no whitespace
+function canonical(v){if(Array.isArray(v))return"["+v.map(canonical).join(",")+"]";if(v&&typeof v==="object")return"{"+Object.keys(v).sort().map((k)=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}";return JSON.stringify(v)}
+const b64=(s)=>Uint8Array.from(atob(s),(c)=>c.charCodeAt(0));
+async function verify(r){
+  if(!r||!r.sig||!r.node||!r.node.pub)return{ok:false,reason:"this is not a receipt"};
+  if(!crypto.subtle)return{ok:null,reason:"this page needs a secure connection to use your browser's crypto"};
+  const pub=b64(r.node.pub);
+  const id="0x"+[...new Uint8Array(await crypto.subtle.digest("SHA-256",pub))].slice(0,20).map((b)=>b.toString(16).padStart(2,"0")).join("");
+  if(id!==r.node.id)return{ok:false,reason:"the node id does not match the public key in the receipt"};
+  let key;try{key=await crypto.subtle.importKey("spki",pub,{name:"Ed25519"},false,["verify"])}catch{return{ok:null,reason:"your browser cannot check ed25519 signatures yet. Use the command below instead"}}
+  const {sig,file,...body}=r;
+  const ok=await crypto.subtle.verify({name:"Ed25519"},key,b64(sig),new TextEncoder().encode(canonical(body)));
+  return ok?{ok:true}:{ok:false,reason:"the signature does not match these contents"};
+}
+
+/* home */
+async function loadStats(){
+  try{
+    const [s,n]=await Promise.all([get("/api/scan/stats"),get("/api/scan/node").catch(()=>null)]);
+    $("t-sessions").textContent=num(s.sessions);$("t-seconds").textContent=num(s.seconds);$("t-paid").textContent=Number(s.paid).toFixed(4);
+    $("t-accounts").textContent=num(s.accounts);$("t-rate").textContent=n?Number(n.rate).toFixed(4):"-";
+    const rows=s.recent||[];$("empty").hidden=rows.length>0;
+    $("rows").innerHTML=rows.map((r)=>`<tr class="row" tabindex="0" data-id="${esc(r.session)}"><td title="${esc(r.closed)}">${ago(r.closed)}</td><td>${short(r.session)}</td><td class="hide">${esc(r.worker)}</td><td class="num">${num(r.seconds)}</td><td class="num">${Number(r.paid).toFixed(4)}</td></tr>`).join("");
+    $("upd").textContent="updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }catch(e){$("upd").textContent="the node did not answer, retrying"}
+}
+$("rows").addEventListener("click",(e)=>{const tr=e.target.closest("tr.row");if(tr)location.hash=tr.dataset.id});
+$("rows").addEventListener("keydown",(e)=>{if(e.key==="Enter"){const tr=e.target.closest("tr.row");if(tr)location.hash=tr.dataset.id}});
+$("find").addEventListener("submit",(e)=>{e.preventDefault();const m=$("q").value.match(/0x[0-9a-fA-F]{64}/);if(!m){$("findmsg").textContent="Paste a full session id: 0x followed by 64 characters.";return}$("findmsg").textContent="";location.hash=m[0].toLowerCase()});
+
+/* one receipt */
+let R=null,orig=null,editing=false;
+function describe(cmd){
+  const up=/^printf %s '([A-Za-z0-9+/=]+)' \| base64 -d >> '(.+)'$/.exec(cmd);
+  if(up)return`<em>upload</em> ${esc(up[2])} · ${Math.floor(up[1].length*3/4)-(up[1].endsWith("==")?2:up[1].endsWith("=")?1:0)} bytes`;
+  const pl=/^printf %s '([A-Za-z0-9+/=]+)' \| base64 -d > ((?:main|cell\d+)\.(?:py|js)) && (python3|node) \2$/.exec(cmd);
+  if(pl)return`<em>upload</em> ${esc(pl[2])} · ${Math.floor(pl[1].length*3/4)-(pl[1].endsWith("==")?2:pl[1].endsWith("=")?1:0)} bytes, then <em>run</em> ${esc(pl[3]+" "+pl[2])}`;
+  const mk=/^mkdir -p "\$\(dirname '(.+)'\)" && : > '\1'$/.exec(cmd);if(mk)return`<em>create</em> ${esc(mk[1])}`;
+  const dl=/^base64 < '(.+)'$/.exec(cmd);if(dl)return`<em>download</em> ${esc(dl[1])}`;
+  if(/^find \. -type f -newer \.elapsen\/t /.test(cmd))return`<em>collect</em> the files the code wrote, sent back in the output`;
+  const sz=/^\[ -f '(.+)' \] && wc -c < '\1'$/.exec(cmd);if(sz)return`<em>check</em> ${esc(sz[1])}`;
+  return esc(cmd.length>600?cmd.slice(0,600)+" …":cmd);
+}
+function fields(r,edit){
+  const f=[["Seconds billed",r.seconds,"seconds"],["Paid",amt(r.paid)+" USDC","paid"],["Refunded",amt(r.refund)+" USDC"],["Budget held",amt(r.budget)+" USDC"],
+    ["Rate",amt(r.rate)+" USDC/s"],["Worker",`${r.worker} (${r.image||"-"})`],["Status",r.status],["Settlement",r.settlement],
+    ["Opened",r.opened],["Closed",r.closed],["Account",r.account||"-"],["Signed by node",r.node&&r.node.id],["Output hash",r.output||"-"]];
+  $("fields").innerHTML=f.map(([k,v,ed])=>`<div><span>${k}</span>${edit&&ed?`<input data-k="${ed}" value="${esc(ed==="paid"?amt(r.paid):v)}" aria-label="${k}">`:`<b>${esc(v)}</b>`}</div>`).join("");
+}
+async function render(){
+  const v=await verify(R);const el=$("verdict");
+  el.className="verdict "+(v.ok?"ok":v.ok===false?"bad":"wait");
+  el.innerHTML=v.ok?`<div class="mark">✓</div><div><b>Valid. Signed by node ${short(R.node.id)}</b><span>Checked just now in your browser with ed25519. Nothing in this receipt was changed after the node signed it.</span></div>`
+    :v.ok===false?`<div class="mark">✗</div><div><b>Invalid</b><span>${esc(v.reason)}.${editing?" This is what a faked receipt looks like.":""}</span></div>`
+    :`<div class="mark">?</div><div><b>Not checked here</b><span>${esc(v.reason)}.</span></div>`;
+}
+async function openReceipt(id){
+  $("home").hidden=true;$("one").hidden=false;window.scrollTo(0,0);
+  $("r-title").textContent="Receipt "+short(id);$("r-lead").textContent="Loading from the node…";
+  $("verdict").className="verdict wait";$("verdict").innerHTML=`<div class="mark">…</div><div><b>Checking the signature</b><span>in your browser</span></div>`;
+  $("fields").innerHTML="";$("execs").innerHTML="";$("again").hidden=true;
+  try{R=await get("/api/scan/receipt/"+id)}catch(e){$("r-lead").textContent="No closed session with that id on this node.";return}
+  orig=JSON.parse(JSON.stringify(R));editing=false;setEdit(false);
+  $("r-lead").textContent=`${R.worker} sandbox, ${R.seconds}s, paid ${amt(R.paid)} USDC, closed ${ago(R.closed)}. ${R.execs.length} command${R.execs.length===1?"":"s"} ran in it.`;
+  fields(R,false);
+  $("again").hidden=!(R.execs.length&&R.output&&["python","node","shell"].includes(R.worker));$("againbtn").href="/play#rerun:"+id;
+  $("execs").innerHTML=R.execs.map((x)=>`<li><span class="c">${x.code===0?"exit 0":x.signal?esc(x.signal):"exit "+esc(x.code)}</span><span class="t">${describe(x.cmd)}</span></li>`).join("");
+  const url=`${NODE}/v1/receipts/${id}`;$("cli").textContent=`npx elapsen verify ${url}`;$("rawlink").href=url;
+  render();
+}
+function setEdit(on){$("edit").hidden=on;$("recheck").hidden=!on;$("restore").hidden=!on}
+$("edit").onclick=()=>{editing=true;setEdit(true);fields(R,true);$("fields").querySelector("input").focus()};
+$("recheck").onclick=()=>{for(const i of $("fields").querySelectorAll("input")){const k=i.dataset.k,v=i.value.trim();if(k==="seconds")R.seconds=/^\d+$/.test(v)?Number(v):v;if(k==="paid")R.paid=`${v} USDC`}fields(R,true);render()};
+$("restore").onclick=()=>{R=JSON.parse(JSON.stringify(orig));editing=false;setEdit(false);fields(R,false);render()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("cli").textContent);$("copy").textContent="Copied"}catch{$("copy").textContent="Select and copy above"}setTimeout(()=>$("copy").textContent="Copy command",1600)};
+$("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(orig,null,2)],{type:"application/json"}));a.download=orig.session+".json";a.click()};
+$("back").onclick=()=>{location.hash=""};
+
+function route(){const m=location.hash.match(/^#(0x[0-9a-f]{64})$/);if(m)openReceipt(m[1]);else{$("one").hidden=true;$("home").hidden=false;loadStats()}}
+window.addEventListener("hashchange",route);route();
+setInterval(()=>{if(!$("home").hidden&&!document.hidden)loadStats()},10000);
+</script>
+</body></html>

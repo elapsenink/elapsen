@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Elapsen · fund your account</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#d4dbd4">
+<link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+:root{--bg:#030405;--panel:rgba(22,24,26,.72);--fg:#f4f4f5;--dim:#8a8d91;--line:rgba(255,255,255,.11);--sig:#8fe3d8;--warm:#f0b48c;--bad:#f0a08c;--sans:"Inter Tight",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(90% 60% at 80% -10%,rgba(143,227,216,.06),transparent 60%),var(--bg)}
+a{color:var(--sig)}button,input{font:inherit;color:inherit}
+.wrap{max-width:620px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}
+.logo{display:flex;align-items:center;gap:10px;font:600 18px var(--sans);letter-spacing:-.02em;color:var(--fg);text-decoration:none}.logo img{width:30px;height:30px}
+.links{display:flex;gap:18px;font:500 14px var(--sans)}.links a{color:#9a9aa3;text-decoration:none}.links a:hover{color:var(--fg)}
+h1{font:600 30px/1.15 var(--sans);letter-spacing:-.025em;margin:0 0 8px}.lead{color:var(--dim);margin:0 0 26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+label{display:block;font-size:12.5px;color:var(--dim);margin:14px 0 6px}label:first-child{margin-top:0}
+input{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:12px 13px;outline:0;font-family:var(--mono);font-size:13.5px}input:focus{border-color:var(--sig)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#0a0a0a;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}.btn:focus-visible{outline:2px solid var(--sig);outline-offset:2px}.btn.ghost{background:none;border:1px solid var(--line);color:var(--fg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kv div{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:rgba(0,0,0,.2)}.kv b{display:block;font:500 13.5px var(--mono);word-break:break-all}.kv span{font-size:12px;color:var(--dim)}
+.msg{font:12.5px/1.6 var(--mono);margin-top:14px;min-height:18px;word-break:break-word}.msg.ok{color:var(--sig)}.msg.bad{color:var(--bad)}
+.steps{margin:0;padding-left:18px;color:var(--dim);font-size:13.5px}.steps li{margin:4px 0}.steps code{font-family:var(--mono);color:var(--fg)}
+@media (max-width:520px){.kv{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="/pages.css?v=4">
+<link rel="stylesheet" href="/type.css?v=3">
+<script type="module" src="/scene.js?v=20"></script></head><body class="pg">
+<canvas id="world" data-scene="still" data-shot="4" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="wrap">
+<header><a class="logo" href="/"><svg viewBox="0 0 200 200" aria-hidden="true"><path data-ink fill="currentColor" d="M80.5 69.96a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM54.48 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM106.52 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM128.1 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM79.5 24.43a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM30.9 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM5.07 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM14.06 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM53.68 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM105.32 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM144.94 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM153.93 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM119.37 72.2C120.7 60.75 129.05 55.71 140.07 60.76L128.21 40.05C126.98 52.11 118.42 56.76 107.87 52.11ZM111.6 54.28C106.44 50.46 106.41 45.04 111.9 41.12L88.1 41.12C93.59 45.04 93.56 50.46 88.4 54.28ZM92.13 52.11C81.58 56.76 73.02 52.11 71.79 40.05L59.93 60.76C70.95 55.71 79.3 60.75 80.63 72.2ZM66.24 97.12C55.66 101.7 47.12 96.99 45.98 84.92L33.98 105.54C45.03 100.58 53.35 105.67 54.59 117.13ZM54.61 112.81C53.88 119.19 49.2 121.93 43.06 119.13L54.96 139.75C55.61 133.03 60.32 130.35 66.21 132.91ZM62.46 130.76C71.76 137.57 72.02 147.31 62.19 154.4L86.05 154.32C76.17 147.3 76.36 137.55 85.61 130.68ZM114.39 130.68C123.64 137.55 123.83 147.3 113.95 154.32L137.81 154.4C127.98 147.31 128.24 137.57 137.54 130.76ZM133.79 132.91C139.68 130.35 144.39 133.03 145.04 139.75L156.94 119.13C150.8 121.93 146.12 119.19 145.39 112.81ZM145.41 117.13C146.65 105.67 154.97 100.58 166.02 105.54L154.02 84.92C152.88 96.99 144.34 101.7 133.76 97.12Z"/><path data-ore fill="#f3aa3c" d="M91.8 100a8.2 8.2 0 1 0 16.4 0a8.2 8.2 0 1 0 -16.4 0Z"/></svg>Elapsen</a><nav class="links"><a href="/play">Play</a><a href="/scan">Scan</a><a href="/docs">Docs</a><span class="nav-rule" aria-hidden="true"></span><a class="ic" href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Open source (MIT): read the code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a><a class="ic" href="https://x.com/elapsenink" target="_blank" rel="noopener" aria-label="Elapsen on X" title="Elapsen on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></nav></header>
+<h1>Fund your account</h1>
+<p class="lead">Your Elapsen account is the key on your machine. Pay into it from any wallet and the node credits it once the deposit is confirmed.</p>
+
+<section class="card" id="closed" hidden>
+  <p style="margin:0">Deposits open as soon as the vault contract is live. Until then a node operator can credit your account directly.</p>
+</section>
+
+<section class="card" id="open" hidden>
+  <div class="kv" id="info"></div>
+  <form id="f" style="margin-top:6px">
+    <label for="acc">Elapsen account</label>
+    <input id="acc" placeholder="0x… (run: elapsen account)" spellcheck="false" autocomplete="off" required>
+    <label for="amt">Amount</label>
+    <input id="amt" inputmode="decimal" placeholder="5.00" required>
+    <div class="row"><button class="btn" type="button" id="connect">Connect wallet</button><button class="btn" id="go" disabled>Deposit</button></div>
+    <div class="msg" id="m" role="status" aria-live="polite"></div>
+  </form>
+</section>
+
+<section class="card">
+  <ol class="steps">
+    <li>Get your account id: <code>elapsen account</code></li>
+    <li>Deposit here. Your wallet asks twice: approve the amount, then deposit.</li>
+    <li>Check it landed: <code>elapsen account --cloud &lt;node&gt;</code></li>
+  </ol>
+  <p style="color:var(--dim);font-size:12.5px;margin:14px 0 0">Deposits pay for compute on this node and are not withdrawable back to your wallet. Unused session budget always returns to your balance.</p>
+</section>
+</div>
+<script>
+const $=(i)=>document.getElementById(i);let C=null,me=null;
+const say=(t,ok)=>{$("m").textContent=t;$("m").className="msg "+(ok===undefined?"":ok?"ok":"bad")};
+const pad=(h)=>h.replace(/^0x/,"").toLowerCase().padStart(64,"0");
+const units=(v)=>{const s=String(v).trim();if(!/^\d+(\.\d{1,6})?$/.test(s))throw new Error("Enter an amount like 5 or 5.25");const[i,f=""]=s.split(".");const n=BigInt(i)*1000000n+BigInt(f.padEnd(6,"0"));if(n<=0n)throw new Error("Enter more than zero");return n};
+const fmt=(n)=>(Number(n)/1e6).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:6});
+const eth=(m,p)=>window.ethereum.request({method:m,params:p});
+async function wait(hash){for(let i=0;i<120;i++){const r=await eth("eth_getTransactionReceipt",[hash]);if(r)return r;await new Promise(o=>setTimeout(o,2000))}throw new Error("No receipt yet for "+hash)}
+async function chain(){const want="0x"+C.chainId.toString(16);if(await eth("eth_chainId",[])===want)return;
+  try{await eth("wallet_switchEthereumChain",[{chainId:want}])}catch(e){if(e.code!==4902)throw e;await eth("wallet_addEthereumChain",[{chainId:want,chainName:C.chainName,rpcUrls:[C.rpc],nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},blockExplorerUrls:[C.explorer]}])}}
+async function bal(){if(!me)return;const r=await eth("eth_call",[{to:C.token,data:"0x70a08231"+pad(me)},"latest"]);return BigInt(r)}
+fetch("/api/cloud").then(r=>r.json()).then(async c=>{C=c;if(!c.vault){$("closed").hidden=false;return}
+  $("open").hidden=false;
+  $("info").innerHTML=[[c.currency,"pays in"],[c.chainName,"network"],[c.vault.slice(0,10)+"…"+c.vault.slice(-6),"vault contract"],[c.confirmations+" blocks","credited after"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+  const q=new URLSearchParams(location.search).get("account");if(q)$("acc").value=q;
+  if(!window.ethereum){$("connect").disabled=true;say("No wallet found in this browser. Install one (MetaMask, Rabby, Coinbase Wallet) or use the vault from any wallet: deposit(account, amount).",false)}
+});
+$("connect").onclick=async()=>{try{[me]=await eth("eth_requestAccounts",[]);await chain();const b=await bal();$("connect").textContent=me.slice(0,6)+"…"+me.slice(-4);$("go").disabled=false;say(`Connected. You hold ${fmt(b)} ${C.currency}.`,true)}catch(e){say(e.message||String(e),false)}};
+$("f").onsubmit=async(e)=>{e.preventDefault();const b=$("go");
+  try{const acc=$("acc").value.trim().toLowerCase();if(!/^0x[0-9a-f]{40}$/.test(acc))throw new Error("The account is 0x followed by 40 hex characters. Run elapsen account.");
+    if(me&&acc===me.toLowerCase())throw new Error("That is your wallet address, not your Elapsen account. Run elapsen account and paste the address it prints.");
+    const n=units($("amt").value);await chain();const have=await bal();if(have<n)throw new Error(`You hold ${fmt(have)} ${C.currency}, less than ${fmt(n)}.`);
+    b.disabled=true;
+    const allow=BigInt(await eth("eth_call",[{to:C.token,data:"0xdd62ed3e"+pad(me)+pad(C.vault)},"latest"]));
+    if(allow<n){say("1 of 2 · approve "+fmt(n)+" "+C.currency+" in your wallet…");const h=await eth("eth_sendTransaction",[{from:me,to:C.token,data:"0x095ea7b3"+pad(C.vault)+n.toString(16).padStart(64,"0")}]);say("Waiting for the approval…");if((await wait(h)).status!=="0x1")throw new Error("The approval failed.")}
+    say("2 of 2 · deposit in your wallet…");
+    const h=await eth("eth_sendTransaction",[{from:me,to:C.vault,data:"0x6503126e"+acc.slice(2).padEnd(64,"0")+n.toString(16).padStart(64,"0")}]);
+    say("Waiting for the deposit…");const r=await wait(h);if(r.status!=="0x1")throw new Error("The deposit failed: "+h);
+    $("m").innerHTML=`Deposited ${fmt(n)} ${C.currency}. The node credits it after ${C.confirmations} blocks. <a href="${C.explorer}/tx/${h}" target="_blank" rel="noopener">View transaction</a>`;$("m").className="msg ok";$("amt").value="";
+  }catch(x){say(x.message||String(x),false)}finally{b.disabled=!me}};
+</script></body></html>

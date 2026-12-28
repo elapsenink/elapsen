@@ -1,0 +1,44 @@
+[Unit]
+Description=Elapsen Cloud node
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+User=elapsen
+Group=elapsen
+SupplementaryGroups=docker
+WorkingDirectory=/opt/elapsen
+Environment=ELAPSEN_HOST=127.0.0.1
+Environment=ELAPSEN_PORT=8787
+Environment=ELAPSEN_DATA=/var/lib/elapsen
+Environment=ELAPSEN_RUNNER=docker
+Environment=ELAPSEN_NETWORK=none
+Environment=ELAPSEN_DOCKER_RUNTIME=runsc
+Environment=ELAPSEN_RATE=0.0004
+Environment=ELAPSEN_CURRENCY=USDC
+# the limits the public node runs with (match /docs: 256 MB, 0.5 CPU, 2 USDC max, 2-minute idle, 1 session per account)
+Environment=ELAPSEN_MEMORY=256m
+Environment=ELAPSEN_CPUS=0.5
+Environment=ELAPSEN_MAX_BUDGET=2
+Environment=ELAPSEN_IDLE=120
+Environment=ELAPSEN_MAX_PER_ACCOUNT=1
+# On-chain deposits: fill these after deploying contracts/ (see README), then systemctl restart elapsen
+#Environment=ELAPSEN_CHAIN_RPC=https://rpc-gel.inkonchain.com
+#Environment=ELAPSEN_CHAIN_ID=57073
+#Environment=ELAPSEN_VAULT=0x...
+#Environment=ELAPSEN_VAULT_FROM=<deploy block>
+#Environment=ELAPSEN_TOKEN=0x2D270e6886d130D724215A266106e6832161EAEd
+#Environment=ELAPSEN_FUND_URL=https://elapsen.cloud/fund
+ExecStart=/usr/bin/node /opt/elapsen/server/main.js
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=60
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/elapsen
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

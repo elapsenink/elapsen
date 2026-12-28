@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elapsen · Compute by the second</title>
+<meta name="description" content="Elapsen is a sealed sandbox your agent rents one second at a time, paid in USDC on Ink. You pay for the seconds it ran, the rest returns to your balance, and the node signs a receipt.">
+<meta name="theme-color" content="#d4dbd4">
+<meta property="og:title" content="Elapsen · Compute by the second">
+<meta property="og:description" content="A sealed sandbox for agents at 0.0004 USDC a second. Python, Node or a shell, no network inside, a signed receipt for every session.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/vendor/three.module.min.js">
+<link rel="stylesheet" href="/app.css?v=19">
+<link rel="stylesheet" href="/type.css?v=3">
+<script defer src="/vendor/gsap.min.js"></script>
+<script defer src="/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/vendor/lenis.min.js"></script>
+<script defer src="/mark.js?v=1"></script>
+<script defer src="/common.js?v=1"></script>
+<script defer src="/app.js?v=2"></script>
+<script type="module" src="/scene.js?v=20"></script>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <a class="brand" href="/" aria-label="Elapsen home">
+    <svg viewBox="0 0 200 200" aria-hidden="true" data-mark data-mark-intro="150"><path data-ink fill="currentColor" d="M80.5 69.96a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM54.48 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM106.52 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM128.1 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM79.5 24.43a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM30.9 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM5.07 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM14.06 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM53.68 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM105.32 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM144.94 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM153.93 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM119.37 72.2C120.7 60.75 129.05 55.71 140.07 60.76L128.21 40.05C126.98 52.11 118.42 56.76 107.87 52.11ZM111.6 54.28C106.44 50.46 106.41 45.04 111.9 41.12L88.1 41.12C93.59 45.04 93.56 50.46 88.4 54.28ZM92.13 52.11C81.58 56.76 73.02 52.11 71.79 40.05L59.93 60.76C70.95 55.71 79.3 60.75 80.63 72.2ZM66.24 97.12C55.66 101.7 47.12 96.99 45.98 84.92L33.98 105.54C45.03 100.58 53.35 105.67 54.59 117.13ZM54.61 112.81C53.88 119.19 49.2 121.93 43.06 119.13L54.96 139.75C55.61 133.03 60.32 130.35 66.21 132.91ZM62.46 130.76C71.76 137.57 72.02 147.31 62.19 154.4L86.05 154.32C76.17 147.3 76.36 137.55 85.61 130.68ZM114.39 130.68C123.64 137.55 123.83 147.3 113.95 154.32L137.81 154.4C127.98 147.31 128.24 137.57 137.54 130.76ZM133.79 132.91C139.68 130.35 144.39 133.03 145.04 139.75L156.94 119.13C150.8 121.93 146.12 119.19 145.39 112.81ZM145.41 117.13C146.65 105.67 154.97 100.58 166.02 105.54L154.02 84.92C152.88 96.99 144.34 101.7 133.76 97.12Z"/><path data-ore fill="#f3aa3c" d="M91.8 100a8.2 8.2 0 1 0 16.4 0a8.2 8.2 0 1 0 -16.4 0Z"/></svg>
+    <span>Elapsen</span>
+  </a>
+  <div class="pill" id="pill">
+    <nav class="pill-nav" id="pill-nav" aria-label="Sections">
+      <i class="pill-hl" id="pill-hl" aria-hidden="true"></i>
+      <a href="#about">About</a>
+      <a href="#guide">Guide</a>
+      <a href="#engine">Engine</a>
+      <a href="#network">Live</a>
+      <a href="#faq">FAQ</a>
+      <a href="/scan" data-page>Scan</a>
+      <a href="/docs" data-page>Docs</a>
+      <a class="m-only" href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener" data-page>Source code (MIT)</a>
+      <a class="m-only" href="https://x.com/elapsenink" target="_blank" rel="noopener" data-page>X</a>
+    </nav>
+    <span class="nav-rule" aria-hidden="true"></span>
+    <a class="oss" href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener" title="Elapsen is open source (MIT). Read the code on GitHub."><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>Open source</span></a>
+    <a class="icon-btn" href="https://x.com/elapsenink" target="_blank" rel="noopener" aria-label="Elapsen on X" title="Elapsen on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="pill-nav"><span></span><span></span><b class="sr">Menu</b></button>
+    <a class="btn btn-ink btn-sm" href="/play">Playground <i class="ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+  </div>
+</header>
+
+<main>
+  <!-- hero -->
+  <section class="hero" id="hero" data-shot="0" aria-labelledby="hero-t">
+    <div class="wrap hero-in">
+      <p class="eyebrow on-scene">Per-second compute for agents</p>
+      <h1 id="hero-t" class="split">Compute by the second.</h1>
+      <p class="hero-lead">Elapsen is a sealed sandbox your agent rents one second at a time, paid in USDC on Ink. You pay only for the seconds it ran, the rest returns to your balance, and the node that ran it signs a receipt.</p>
+      <div class="acts">
+        <a class="btn btn-ink" href="#guide">Start the 5-step guide <i class="ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+        <a class="btn btn-glass" href="/play">Try it in your browser</a>
+      </div>
+    </div>
+    <div class="hero-foot wrap">
+      <div class="chips">
+        <div class="cmd glass-chip"><span class="k">Run</span><code id="c-hero"></code><button type="button" class="copy" data-copy="c-hero">Copy</button></div>
+        <div class="cmd glass-chip" id="ca-chip" hidden><span class="k" id="ca-sym">CA</span><code id="c-ca"></code><button type="button" class="copy" data-copy="c-ca">Copy</button></div>
+      </div>
+      <dl class="live glass-chip" aria-live="off">
+        <div><dt><i class="dot" id="h-dot"></i><span id="h-state">Connecting</span></dt></div>
+        <div><dt>Sessions</dt><dd class="num" id="h-sessions">–</dd></div>
+        <div><dt>Seconds</dt><dd class="num" id="h-seconds">–</dd></div>
+        <div><dt>Paid</dt><dd class="num"><span id="h-paid">–</span> USDC</dd></div>
+        <div><dt>Rate</dt><dd class="num">0.0004 USDC/s</dd></div>
+      </dl>
+    </div>
+    <a class="scroll-cue" href="#about" aria-label="Scroll to learn more"><span></span></a>
+  </section>
+
+  <!-- what is it -->
+  <section class="sec about" id="about" data-shot="1" aria-labelledby="about-t">
+    <div class="wrap">
+      <div class="about-head">
+        <p class="eyebrow on-scene">What is Elapsen</p>
+        <h2 class="h2 on-scene split" id="about-t">A computer your agent rents by the second.</h2>
+        <p class="lead on-scene rv">An agent needs somewhere safe to run code. Elapsen opens a locked sandbox for it, counts the seconds, charges for exactly those and hands back proof of what ran. Here is the whole idea in four lines.</p>
+      </div>
+      <div class="about-grid">
+        <article class="glass card rv"><span class="n">01</span><dl class="fig" aria-label="Inside a session"><div><dt>Network</dt><dd>none</dd></div><div><dt>System</dt><dd>read-only</dd></div><div><dt>User</dt><dd>no root</dd></div><div><dt>Folder</dt><dd>deleted at stop</dd></div></dl><h3>Nothing leaves the box</h3><p>Every session is a fresh sandbox with no network, a read-only system and no root user. Its folder is deleted the moment the session stops.</p></article>
+        <article class="glass card rv"><span class="n">02</span><dl class="fig" aria-label="Example session"><div><dt>Held</dt><dd>0.0200 USDC</dd></div><div><dt>Ran</dt><dd>6 s × 0.0004</dd></div><div><dt>Charged</dt><dd>0.0024 USDC</dd></div><div><dt>Returned</dt><dd>0.0176 USDC</dd></div></dl><h3>Pay for the seconds used</h3><p>Your budget is held when the session opens. When it stops, the node charges the seconds that ran and returns the rest at once.</p></article>
+        <article class="glass card rv"><span class="n">03</span><dl class="fig" aria-label="Example receipt"><div><dt>Seconds</dt><dd>6</dd></div><div><dt>Paid</dt><dd>0.0024 USDC</dd></div><div><dt>Signature</dt><dd>ed25519</dd></div><div><dt>Verified</dt><dd>in your browser</dd></div></dl><h3>Every session ends in proof</h3><p>The node signs a receipt with its own key. Anyone can check it, and a single edited digit makes it fail.</p></article>
+        <article class="glass card rv"><span class="n">04</span><dl class="fig" aria-label="Your account"><div><dt>Key</dt><dd>ed25519</dd></div><div><dt>Made</dt><dd>on your machine</dd></div><div><dt>Sign-up</dt><dd>none</dd></div><div><dt>Password</dt><dd>none</dd></div></dl><h3>Your key is your account</h3><p>The first run creates an ed25519 key on your machine. No sign-up, no password: every request is signed with that key.</p></article>
+        <aside class="solid card need rv" aria-labelledby="need-t">
+          <h3 id="need-t">What you need</h3>
+          <ul>
+            <li><b>A terminal</b><span>Windows, macOS or Linux. Your agent's machine or your own laptop.</span></li>
+            <li><b>Node.js 18.17 or newer</b><span>Free from nodejs.org. Step 1 of the guide shows how.</span></li>
+            <li><b>USDC, later</b><span>A new account gets 0.02 USDC of free cloud time. After that, deposit USDC on Ink.</span></li>
+          </ul>
+          <a class="btn btn-ink btn-sm" href="#guide">Show me the steps <i class="ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- the beginner guide -->
+  <section class="sheet" id="guide" data-cover aria-labelledby="guide-t">
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="eyebrow">Beginner guide · about 3 minutes</p>
+        <h2 class="h2 split" id="guide-t">From zero to a signed receipt in five steps.</h2>
+        <p class="lead rv">Never used a terminal? That is fine. Follow the steps in order, copy each line with the button next to it, and paste it into your terminal.</p>
+        <div class="os" role="group" aria-label="Your system">
+          <i class="os-hl" aria-hidden="true"></i>
+          <button type="button" data-os="win" aria-pressed="false">Windows</button>
+          <button type="button" data-os="mac" aria-pressed="true">macOS</button>
+          <button type="button" data-os="linux" aria-pressed="false">Linux / VPS</button>
+        </div>
+      </div>
+
+      <div class="guide">
+        <nav class="guide-rail" aria-label="Guide steps">
+          <ol id="g-rail">
+            <li><a href="#g1"><i>1</i>Install Node.js</a></li>
+            <li><a href="#g2"><i>2</i>Run a command</a></li>
+            <li><a href="#g3"><i>3</i>Check the receipt</a></li>
+            <li><a href="#g4"><i>4</i>Fund your account</a></li>
+            <li><a href="#g5"><i>5</i>Hand it to your agent</a></li>
+          </ol>
+          <div class="rail-bar"><i id="g-bar"></i></div>
+        </nav>
+
+        <ol class="steps">
+          <li class="step" id="g1">
+            <div class="step-n">01</div>
+            <div class="step-b">
+              <h3>Install Node.js</h3>
+              <p>Elapsen runs on Node.js, a free program that runs JavaScript on your computer. Download the <b>LTS</b> version from <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a> and install it like any other app.</p>
+              <p class="os-only" data-for="win">Then open <b>PowerShell</b>: press the Windows key, type <i>PowerShell</i>, press Enter.</p>
+              <p class="os-only" data-for="mac">Then open <b>Terminal</b>: press ⌘ Space, type <i>Terminal</i>, press Enter.</p>
+              <p class="os-only" data-for="linux">On a server, install Node 18.17+ with your package manager or from NodeSource, then connect over SSH.</p>
+              <p>Check it worked. You should see a version like <code>v20.11.0</code>:</p>
+              <div class="cmd"><span class="k">Check</span><code id="c-node">node -v</code><button type="button" class="copy" data-copy="c-node">Copy</button></div>
+              <p class="tip"><b>Stuck?</b> If it says "command not found", close the terminal, open a new one and try again.</p>
+            </div>
+          </li>
+          <li class="step" id="g2">
+            <div class="step-n">02</div>
+            <div class="step-b">
+              <h3>Run your first command</h3>
+              <p>One line opens a sandbox on the Elapsen node, runs the command inside it and closes the session. There is nothing to install first, and a new account gets <b>0.02 USDC</b> of free time, about 50 seconds.</p>
+              <div class="cmd"><span class="k">Run</span><code id="c-first"></code><button type="button" class="copy" data-copy="c-first">Copy</button></div>
+              <figure class="term" aria-label="Simulated terminal session">
+                <div class="term-bar"><i></i><i></i><i></i><span>terminal · simulated</span></div>
+                <pre id="term"></pre>
+              </figure>
+              <p class="tip"><b>What just happened?</b> The first run made a key in <code>~/.elapsen</code>. That key is your account. The budget was held, one second was charged, and the rest went back to your balance.</p>
+            </div>
+          </li>
+          <li class="step" id="g3">
+            <div class="step-n">03</div>
+            <div class="step-b">
+              <h3>Check the receipt</h3>
+              <p>Every session ends with a receipt saved on your machine. It names the worker, the seconds, the price and a fingerprint of everything the command printed. List yours, then check one:</p>
+              <div class="cmd"><span class="k">List</span><code id="c-receipts"></code><button type="button" class="copy" data-copy="c-receipts">Copy</button></div>
+              <div class="cmd"><span class="k">Verify</span><code id="c-verify"></code><button type="button" class="copy" data-copy="c-verify">Copy</button></div>
+              <figure class="mini-term" aria-label="What you will see"><pre><span class="g">you ~ %</span> npx elapsen verify 0xe964…5e47
+
+  <span class="ok">✓</span> signature valid   <span class="g">node 0x7efd…af48</span>
+  <span class="g">worker</span> shell   <span class="g">seconds</span> 1   <span class="g">paid</span> 0.0004 USDC</pre></figure>
+              <p class="tip"><b>No terminal handy?</b> Paste a session id into <a href="/scan">Elapsen Scan</a>. Your browser checks the signature itself.</p>
+            </div>
+          </li>
+          <li class="step" id="g4">
+            <div class="step-n">04</div>
+            <div class="step-b">
+              <h3>Fund your account</h3>
+              <p>When the free time is used, add USDC. First print your account address, then deposit to it from any wallet on the fund page. The node credits your balance after 3 confirmations.</p>
+              <div class="cmd"><span class="k">Account</span><code id="c-account"></code><button type="button" class="copy" data-copy="c-account">Copy</button></div>
+              <div class="mini-auth" aria-hidden="true">
+                <span class="ma-k">Fund your account</span>
+                <span class="ma-code">5.00 USDC</span>
+                <span class="ma-row"><span>Account</span><b>0xf49f…4a44</b></span>
+                <span class="ma-row"><span>Covers</span><b>12,500 seconds</b></span>
+                <span class="ma-btns"><i class="b1">Deposit</i><i class="b2">Connect wallet</i></span>
+              </div>
+              <a class="btn btn-ink" href="/fund">Open the fund page <i class="ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+              <p class="tip"><b>Running on your own machine?</b> Leave out <code>--cloud</code>. It meters the same way and ends with the same signed receipt, and no funds are needed.</p>
+            </div>
+          </li>
+          <li class="step" id="g5">
+            <div class="step-n">05</div>
+            <div class="step-b">
+              <h3>Hand it to your agent</h3>
+              <p>Elapsen ships an MCP server. Claude, Cursor or any MCP client gets eight tools: run code, keep a session open, send files in and out, check the balance and verify receipts, with a spend cap per run.</p>
+              <div class="cmd"><span class="k">Claude Code</span><code id="c-mcp"></code><button type="button" class="copy" data-copy="c-mcp">Copy</button></div>
+              <a class="btn btn-ink" href="/docs#mcp">See all 8 tools <i class="ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- the engine -->
+  <section class="sec engine" id="engine" data-shot="1.6" aria-labelledby="eng-t">
+    <div class="wrap">
+      <div class="about-head">
+        <p class="eyebrow on-scene">How a session works</p>
+        <h2 class="h2 on-scene split" id="eng-t">Held, metered, signed.</h2>
+        <p class="lead on-scene rv">A session has three moments. The budget is held when it opens, the clock counts every started second while it runs, and the node signs a receipt when it stops.</p>
+      </div>
+      <div class="flow">
+        <article class="glass card rv"><span class="n">01 · Open</span><h3>The budget is held</h3><p>You name a worker and a budget. The node sets that amount aside from your balance and starts a fresh sandbox.</p></article>
+        <article class="glass card rv"><span class="n">02 · Run</span><h3>The clock counts seconds</h3><p>Your commands run inside the box at 0.0004 USDC per started second. If the budget runs out, the box is destroyed.</p></article>
+        <article class="glass card rv"><span class="n">03 · Stop</span><h3>The receipt is signed</h3><p>The node charges the seconds used, returns the rest and signs a receipt that covers every field.</p></article>
+      </div>
+      <div class="lab solid card rv" aria-label="Your visit, metered like a session">
+        <div class="lab-r">
+          <span class="tag" id="l-tag">Live, in this browser</span>
+          <p class="big num"><span id="l-sec">0</span><small id="l-price">seconds · 0.0000 USDC</small></p>
+          <div class="bits" id="l-bar" aria-hidden="true"></div>
+          <p id="l-say">Your visit is metered the way a session is: one cell per second at 0.0004 USDC. End it to get a receipt signed by a key made in this browser.</p>
+          <div class="acts lab-acts">
+            <button type="button" class="btn btn-ink btn-sm" id="l-end">End session</button>
+            <button type="button" class="btn btn-paper btn-sm" id="l-verify" hidden>Verify</button>
+            <button type="button" class="btn btn-paper btn-sm" id="l-edit" hidden>Edit one digit</button>
+          </div>
+        </div>
+        <dl class="lab-l">
+          <div><dt>session</dt><dd id="l-id">open</dd></div>
+          <div><dt>seconds</dt><dd class="num" id="l-secs">–</dd></div>
+          <div><dt>price</dt><dd class="num" id="l-paid">–</dd></div>
+          <div><dt>sha256</dt><dd id="l-hash">–</dd></div>
+          <div><dt>signature</dt><dd id="l-sig">–</dd></div>
+          <div><dt>check</dt><dd id="l-check">End the session to sign a receipt.</dd></div>
+        </dl>
+      </div>
+      <div class="machines">
+        <article class="glass card mach rv">
+          <div class="mach-h"><h3>A quick script</h3><span>example · python worker</span></div>
+          <dl><div><dt>Ran for</dt><dd class="num">12<small> s</small></dd></div><div><dt>Rate</dt><dd class="num">0.0004<small> /s</small></dd></div><div><dt>Paid</dt><dd class="num">0.0048<small> USDC</small></dd></div></dl>
+          <div class="clock" aria-hidden="true"><i></i></div>
+          <p>A budget of 0.02 USDC was held. 0.0152 USDC went straight back to the balance.</p>
+        </article>
+        <article class="glass card mach rv">
+          <div class="mach-h"><h3>A long job</h3><span>example · node worker</span></div>
+          <dl><div><dt>Ran for</dt><dd class="num">1,800<small> s</small></dd></div><div><dt>Rate</dt><dd class="num">0.0004<small> /s</small></dd></div><div><dt>Paid</dt><dd class="num">0.72<small> USDC</small></dd></div></dl>
+          <div class="clock" aria-hidden="true"><i></i></div>
+          <p>Half an hour of compute. The same rate, the same receipt, whatever the length.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- network: a stack of live numbers -->
+  <section class="stack-sec" id="network" data-shot="2" aria-labelledby="net-t">
+    <div class="stack-pin">
+      <div class="wrap stack-grid">
+        <div class="stack-copy">
+          <p class="eyebrow on-scene">The node · live</p>
+          <h2 class="h2 on-scene split" id="net-t">Running in the open.</h2>
+          <p class="lead on-scene">Straight from the Elapsen node, refreshed every 10 seconds.</p>
+          <ol class="stack-dots" id="stack-dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+        </div>
+        <div class="stack" id="stack">
+          <div class="stack-track" id="stack-track">
+            <article class="st card"><b class="num" id="n-sessions">–</b><span>Sessions closed</span><p>Each one ended with a receipt signed by the node.</p></article>
+            <article class="st card"><b class="num"><span id="n-seconds">–</span><small>s</small></b><span>Seconds metered</span><p>Every started second of every session, added up.</p></article>
+            <article class="st card"><b class="num"><span id="n-paid">–</span><small>USDC</small></b><span>Paid for compute</span><p>What sessions were charged, at 0.0004 USDC a second.</p></article>
+            <article class="st card"><b class="num" id="n-accounts">–</b><span>Accounts</span><p>Keys that have opened a session on this node.</p></article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="record" data-cover aria-labelledby="rec-t">
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="eyebrow">The record</p>
+        <h2 class="h2 split" id="rec-t">Every session leaves a receipt.</h2>
+      </div>
+      <div class="board">
+        <div class="tbl rv">
+          <h3>Latest receipts <span id="t-valid">checked by your browser</span></h3>
+          <div class="tbl-scroll"><table><thead><tr><th>Check</th><th>Session</th><th>Worker</th><th class="r">Seconds</th><th class="r">Paid</th><th class="r">Closed</th></tr></thead><tbody id="t-receipts"><tr><td colspan="6" class="empty">Loading from the node…</td></tr></tbody></table></div>
+          <p class="tbl-note">Each receipt is fetched from the node and its ed25519 signature is verified on this page. Open one in <a href="/scan">Elapsen Scan</a> to run it again and compare the output.</p>
+        </div>
+        <div class="tbl agents rv">
+          <h3>For agents <span>MCP server</span></h3>
+          <p class="agents-h">Your agent rents the box itself.</p>
+          <p class="agents-p">Add Elapsen to Claude Code, Claude Desktop or Cursor and the agent gets eight tools: run code, keep a session open, move files in and out, check the balance and verify receipts. A spend cap applies to every run.</p>
+          <div class="cmd"><span class="k">Claude Code</span><code id="c-mcp2"></code><button type="button" class="copy" data-copy="c-mcp2">Copy</button></div>
+          <div class="acts"><a class="btn btn-ink btn-sm" href="/docs#mcp">All 8 tools</a><a class="btn btn-paper btn-sm" href="/scan">Open Elapsen Scan</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- the rules -->
+  <section class="sec rules" id="rules" data-shot="3" aria-labelledby="how-t">
+    <div class="wrap">
+      <div class="about-head center">
+        <p class="eyebrow on-scene">Node specification</p>
+        <h2 class="h2 on-scene split" id="how-t">Every limit, in detail.</h2>
+      </div>
+      <div class="tabs glass rv" role="tablist" aria-label="Node specification" id="how-tabs"></div>
+      <div class="how" id="how-panel" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- build a command + faq -->
+  <section class="sheet" id="start" data-cover aria-labelledby="sup-t">
+    <div class="wrap">
+      <div class="supply">
+        <div>
+          <p class="eyebrow">Start a session</p>
+          <h2 class="h2 split" id="sup-t">Build the command.</h2>
+          <p class="lead rv">Choose where it runs, pick a worker and type the command. The form builds the exact line to paste into any terminal with Node 18.17 or newer. The first run creates your key and prints your account address.</p>
+          <dl class="sup-facts rv">
+            <div><dt>Rate</dt><dd class="num">0.0004 USDC / s</dd></div>
+            <div><dt>Free trial</dt><dd class="num">0.02 USDC</dd></div>
+            <div><dt>Most per session</dt><dd class="num">2 USDC</dd></div>
+          </dl>
+        </div>
+        <form class="chart build rv" id="build" novalidate>
+          <fieldset>
+            <legend>Where it runs</legend>
+            <div class="seg" role="group" aria-label="Where it runs">
+              <button type="button" data-where="cloud" aria-pressed="true"><b>Elapsen cloud</b><span>Free trial, then your USDC balance</span></button>
+              <button type="button" data-where="local" aria-pressed="false"><b>This machine</b><span>Free, runs on your machine</span></button>
+            </div>
+          </fieldset>
+          <div class="build-row">
+            <label><span>Worker</span>
+              <select id="b-worker" class="field"><option value="python">Python 3.12</option><option value="node">Node 24</option><option value="shell">POSIX shell</option></select>
+            </label>
+            <label><span>Budget (USDC)</span>
+              <input id="b-budget" class="field num" inputmode="decimal" value="0.02" aria-describedby="b-hint">
+              <small id="b-hint"></small>
+            </label>
+          </div>
+          <label><span>Command</span>
+            <textarea id="b-cmd" class="field" rows="3" spellcheck="false"></textarea>
+          </label>
+          <div class="mini-term build-out"><div class="term-bar"><i></i><i></i><i></i><span>your command</span></div><pre id="b-line"></pre></div>
+          <div class="acts"><button type="submit" class="btn btn-ink">Copy command</button><a class="btn btn-paper" href="/fund">Fund your account</a></div>
+          <p class="note" id="b-note" role="status"></p>
+        </form>
+      </div>
+
+      <div class="faq" id="faq">
+        <div class="faq-head">
+          <p class="eyebrow">FAQ</p>
+          <h2 class="h2 split">Questions people ask.</h2>
+          <p class="lead">New here? Start with the <a href="#guide">guide</a>, or read the full <a href="/docs">docs</a>.</p>
+        </div>
+        <div class="faq-list" id="faq-list">
+          <details><summary>What does it cost?</summary><div class="ans"><p>0.0004 USDC for every started second a session is open. A 12 second run costs 0.0048 USDC. Whatever is left of your budget returns to your balance when the session stops.</p></div></details>
+          <details><summary>Can I try it without paying?</summary><div class="ans"><p>Yes. A new account gets 0.02 USDC of cloud time on its first request, about 50 seconds. You can also use the <a href="/play">playground</a> in your browser, or run on your own machine for free by leaving out <code>--cloud</code>.</p></div></details>
+          <details><summary>What can run inside a session?</summary><div class="ans"><p>Any command in one of three workers: Python 3.12, Node 24 or a plain POSIX shell. Each session gets up to 150 MB of memory, half a CPU core, 64 processes and 64 MB per file.</p></div></details>
+          <details><summary>Can code in the sandbox reach the internet or my machine?</summary><div class="ans"><p>No. The sandbox has no network, its own namespaces, a syscall filter and a read-only system. It only sees its private <code>/work</code> folder, which is deleted when the session stops.</p></div></details>
+          <details><summary>Where is my account kept?</summary><div class="ans"><p>In <code>~/.elapsen</code> on your machine, as an ed25519 key made on the first run. There is no sign-up and no password. Every request is signed with that key, and unsigned or replayed requests are refused.</p></div></details>
+          <details><summary>How do I add funds?</summary><div class="ans"><p>Run <code>elapsen account</code> to print your account address, then deposit USDC on Ink from any wallet on the <a href="/fund">fund page</a>. The node credits it after 3 confirmations. Deposits pay for compute on the node; unused session budget always returns to your balance.</p></div></details>
+          <details><summary>How do I know a receipt is real?</summary><div class="ans"><p>Run <code>elapsen verify</code> on it, or paste the session id into <a href="/scan">Elapsen Scan</a>. The check is the same in both: the signature must match every field, so one changed digit makes it fail.</p></div></details>
+          <details><summary>How does my agent use it?</summary><div class="ans"><p>Through the MCP server: <code>npx elapsen mcp</code>. The agent can run code, keep a session open, send files in and out, check the balance and verify receipts, with a spend cap you set per run.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- start -->
+  <section class="sec start" id="go" data-shot="4" aria-labelledby="start-t">
+    <div class="wrap start-in">
+      <h2 class="h2 on-scene split" id="start-t">Run something now.</h2>
+      <p class="lead on-scene">No sign-up · no password · 0.02 USDC of free cloud time</p>
+      <div class="start-cmds glass">
+        <div class="cmd"><span class="k">1 · Run</span><code id="c-start1"></code><button type="button" class="copy" data-copy="c-start1">Copy</button></div>
+        <div class="cmd"><span class="k">2 · Agents</span><code id="c-start2"></code><button type="button" class="copy" data-copy="c-start2">Copy</button></div>
+      </div>
+      <div class="acts center">
+        <a class="btn btn-ink" href="/play">Open the playground <i class="ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+        <a class="btn btn-glass" href="#guide">Read the guide</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot sheet" data-cover>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand dark" href="/"><svg viewBox="0 0 200 200" aria-hidden="true"><path data-ink fill="currentColor" d="M80.5 69.96a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM54.48 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM106.52 115.02a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM128.1 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM79.5 24.43a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM30.9 42.12a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM5.07 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM14.06 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM53.68 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM105.32 171.03a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM144.94 137.78a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM153.93 86.85a20.5 20.5 0 1 0 41 0a20.5 20.5 0 1 0 -41 0ZM119.37 72.2C120.7 60.75 129.05 55.71 140.07 60.76L128.21 40.05C126.98 52.11 118.42 56.76 107.87 52.11ZM111.6 54.28C106.44 50.46 106.41 45.04 111.9 41.12L88.1 41.12C93.59 45.04 93.56 50.46 88.4 54.28ZM92.13 52.11C81.58 56.76 73.02 52.11 71.79 40.05L59.93 60.76C70.95 55.71 79.3 60.75 80.63 72.2ZM66.24 97.12C55.66 101.7 47.12 96.99 45.98 84.92L33.98 105.54C45.03 100.58 53.35 105.67 54.59 117.13ZM54.61 112.81C53.88 119.19 49.2 121.93 43.06 119.13L54.96 139.75C55.61 133.03 60.32 130.35 66.21 132.91ZM62.46 130.76C71.76 137.57 72.02 147.31 62.19 154.4L86.05 154.32C76.17 147.3 76.36 137.55 85.61 130.68ZM114.39 130.68C123.64 137.55 123.83 147.3 113.95 154.32L137.81 154.4C127.98 147.31 128.24 137.57 137.54 130.76ZM133.79 132.91C139.68 130.35 144.39 133.03 145.04 139.75L156.94 119.13C150.8 121.93 146.12 119.19 145.39 112.81ZM145.41 117.13C146.65 105.67 154.97 100.58 166.02 105.54L154.02 84.92C152.88 96.99 144.34 101.7 133.76 97.12Z"/><path data-ore fill="#f3aa3c" d="M91.8 100a8.2 8.2 0 1 0 16.4 0a8.2 8.2 0 1 0 -16.4 0Z"/></svg><span>Elapsen</span></a>
+        <p>Compute measured by the second: a sealed sandbox for agents, paid in USDC on Ink and proven by signed receipts.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="#guide">Beginner guide</a></li><li><a href="/play">Playground</a></li><li><a href="#start">Build a command</a></li><li><a href="/fund">Fund your account</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="#about">What is Elapsen</a></li><li><a href="#engine">How a session works</a></li><li><a href="#rules">Node specification</a></li><li><a href="/docs">Docs</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>The node</h4><ul><li><a href="#network">Live numbers</a></li><li><a href="#record">Latest receipts</a></li><li><a href="/scan">Elapsen Scan</a></li><li><a href="https://github.com/elapsenink/elapsen" target="_blank" rel="noopener">Source code (MIT)</a></li><li><a href="https://x.com/elapsenink" target="_blank" rel="noopener">X</a></li></ul></div>
+    </div>
+    <div class="specs">
+      <div><b>0.0004 USDC</b><span>Per started second</span></div>
+      <div><b>150 MB</b><span>Memory per session</span></div>
+      <div><b>No network</b><span>Inside the sandbox</span></div>
+      <div><b>ed25519</b><span>Signed receipts</span></div>
+      <div><b>Chain 57073</b><span>Ink</span></div>
+    </div>
+    <p class="fine">© Elapsen 2026 · the engine is MIT licensed</p>
+  </div>
+</footer>
+</body>
+</html>
