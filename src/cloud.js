@@ -1,5 +1,5 @@
 // Elapsen Cloud client: every request is signed with your local ed25519 key (~/.elapsen/node.key).
-// That key is your account; there are no API keys. Fund it by giving the node operator your account id.
+// That key is your account; there are no API keys. Fund it with a deposit to the node's vault, naming your account id.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { nodeKey, home, verifyReceipt } from "./receipt.js";

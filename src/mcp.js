@@ -94,7 +94,7 @@ export const TOOLS = [
   {
     name: "elapsen_verify",
     title: "Verify a receipt",
-    description: "Check a Elapsen receipt's ed25519 signature over its canonical JSON. Accepts a full session id (0x + 64 hex), a receipt URL, or the receipt JSON itself. Any edited field makes it invalid.",
+    description: "Check an Elapsen receipt: the ed25519 signature over its canonical JSON, and whether the signing key is this server's node or this machine. Accepts a full session id (0x + 64 hex), a receipt URL, or the receipt JSON itself. Any edited field, or a receipt signed by some other key, comes back as not valid.",
     inputSchema: { type: "object", properties: { receipt: { type: "string", description: "Session id, receipt URL, or receipt JSON." } }, required: ["receipt"], additionalProperties: false },
     annotations: { title: "Verify a receipt", readOnlyHint: true, openWorldHint: true },
   },
@@ -289,12 +289,22 @@ export function tools({ url = process.env.ELAPSEN_CLOUD || DEFAULT_CLOUD, dir, m
     if (r && !r.sig && r.receipt) r = r.receipt;
     const { file, ...clean } = r || {};
     const v = verifyReceipt(clean);
-    const data = { valid: v.ok, reason: v.ok ? null : v.reason, session: clean.session ?? null, seconds: clean.seconds ?? null, paid: clean.paid ? amt(clean.paid) : null, node: clean.node?.id ?? null };
-    return { ...ok(v.ok ? `valid · session ${clean.session} · ${clean.seconds}s · paid ${clean.paid} · signed by node ${clean.node?.id}` : `invalid · ${v.reason}`, data), isError: false };
+    // a signature only proves which key signed, so also say whether that key is this server's node or this machine
+    let signer = null;
+    if (v.ok) {
+      if (clean.node.id === c.account) signer = "this machine";
+      else { try { signer = (await c.node()).node.id === clean.node.id ? "the node this server uses" : "unknown"; } catch { signer = "not confirmed"; } }
+      if (signer === "unknown" || signer === "not confirmed") {
+        const why = signer === "unknown" ? `signed by ${clean.node.id}, which is neither the node at ${c.url} nor this machine. Anyone can sign a receipt with their own key, so treat it as untrusted.` : `could not reach ${c.url} to compare the signing key ${clean.node.id}.`;
+        return { ...ok(`signature intact, signer ${signer} · ${why}`, { valid: false, signature: true, signer, reason: why, session: clean.session ?? null, seconds: clean.seconds ?? null, paid: clean.paid ? amt(clean.paid) : null, node: clean.node.id }), isError: false };
+      }
+    }
+    const data = { valid: v.ok, signer, reason: v.ok ? null : v.reason, session: clean.session ?? null, seconds: clean.seconds ?? null, paid: clean.paid ? amt(clean.paid) : null, node: clean.node?.id ?? null };
+    return { ...ok(v.ok ? `valid · session ${clean.session} · ${clean.seconds}s · paid ${clean.paid} · signed by ${signer} (${clean.node?.id})` : `invalid · ${v.reason}`, data), isError: false };
   }
 
   function list({ limit = 10 } = {}) {
-    const rs = receipts(dir).slice(-Math.min(100, Math.max(1, Number(limit) || 10))).reverse();
+    const rs = receipts(dir).slice(0, Math.min(100, Math.max(1, Number(limit) || 10))); // receipts() is already newest first
     const rows = rs.map((r) => ({ session: r.session, closed: r.closed, seconds: r.seconds, paid: amt(r.paid), worker: r.worker, status: r.status, mode: r.mode ?? null }));
     return ok(rows.length ? rows.map((r) => `${r.closed.slice(0, 19).replace("T", " ")}  ${r.session}  ${r.seconds}s  ${r.paid}  ${r.worker}  ${r.status}`).join("\n") : "No receipts on this machine yet.", { receipts: rows });
   }

@@ -4,8 +4,8 @@
 //   const out = await session.exec("python main.py");
 //   const receipt = await session.stop();
 //
-// This release runs in local mode: the worker is your own machine and the node key is a local ed25519 key.
-// Seconds are metered and receipts are signed for real; no money moves (settlement is "local").
+// open() is local mode: the worker is your own machine and the receipt is signed by your local ed25519 key (settlement "local").
+// cloud() in ./cloud.js opens the same kind of session on an Elapsen node, paid from your balance there.
 import { spawn } from "node:child_process";
 import { randomBytes, createHash } from "node:crypto";
 import { mkdirSync, writeFileSync, readdirSync, readFileSync } from "node:fs";

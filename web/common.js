@@ -3,7 +3,7 @@
   "use strict";
   const SOCIAL = { x: "https://x.com/elapsenink", github: "https://github.com/elapsenink/elapsen" };
   const NPM = "elapsen";                     // the package name the commands use
-  const ENGINE = { rate: 0.0004, currency: "USDC", minBudget: 0.01, maxBudget: 2, trial: 0.02, chainId: 57073 };
+  const ENGINE = { rate: 0.0004, currency: "USDC", minBudget: 0.0004, maxBudget: 2, trial: 0.02, chainId: 57073 };
 
   const $ = (id) => document.getElementById(id);
   const fmt = (n, d = 0) => (n === null || n === undefined || isNaN(n) ? "–" : Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));

@@ -204,3 +204,16 @@ test("one address cannot flood the node", async () => {
   assert.equal((await fetch(u2 + "/v1/node", { headers: { "x-forwarded-for": "203.0.113.9" } })).status, 200);
   await a2.shutdown(); a2.server.close();
 });
+
+test("a budget above the balance opens with what the account holds", async () => {
+  const c = await funded("0.0192");
+  const s = await c.open({ worker: "shell", budget: "0.24" });
+  assert.equal(s.budget, "0.019200");
+  assert.equal(s.maxSeconds, 48);
+  const r = await s.stop();
+  const usdc = (v) => toMicro(String(v).split(" ")[0]);
+  assert.equal(usdc(r.paid) + usdc(r.refund), toMicro("0.0192"));
+  // nothing at all on the account is still refused
+  const empty = cloud(url, { dir: fresh() });
+  await assert.rejects(empty.open({ budget: "0.02" }), (e) => e.status === 402);
+});

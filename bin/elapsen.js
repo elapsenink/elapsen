@@ -34,7 +34,7 @@ ${cmdRow("run -- <command>", "Run a command, metered by the second")}
 ${cmdRow("account", "Your account id; with --cloud, balance and sessions")}
 ${cmdRow("quote <seconds>", "What that many seconds cost")}
 ${cmdRow("receipts", "Every receipt saved on this machine (--json)")}
-${cmdRow("verify <receipt>", "Check a receipt: a file, a session id or a URL")}
+${cmdRow("verify <receipt>", "Check a receipt and who signed it: a file, a session id or a URL")}
 ${cmdRow("whoami", "Your key and where it is stored")}
 ${cmdRow("mcp", "Start the MCP server, so agents rent the sandbox")}
 ${cmdRow("mcp setup", "Config for Claude Code, Claude Desktop, Cursor")}
@@ -89,7 +89,7 @@ async function run(f, cmd) {
   try {
     s = isCloud ? await c.open({ worker, budget: f.budget ?? "0.24", onTick }) : await open({ worker, budget: f.budget ?? "2.00", rate: f.rate ?? DEFAULT_RATE, onTick });
   } catch (e) {
-    if (isCloud && e.status === 402) { fail(e.message, `fund your account first: elapsen account --cloud ${c.url}`); return 3; }
+    if (isCloud && e.status === 402) { fail("this account has no balance on the node", `the free trial is given to a limited number of new accounts per network each day. Deposit to start now: elapsen account --cloud`); return 3; }
     fail(e.message); return 1;
   }
   const cur = s.currency || "USDC", max = s.maxSeconds;
@@ -202,12 +202,20 @@ async function main() {
     const v = verifyReceipt(r);
     out(title("verify"));
     if (!v.ok) { out(`  ${red("✗")} ${bold("Invalid receipt")}  ${dim(v.reason)}\n`); return 1; }
+    // a signature only proves which key signed. Say whose key it is: a node you named, the public node, or this machine.
+    const url = f.cloud ?? process.env.ELAPSEN_CLOUD ?? DEFAULT_CLOUD;
+    let signer = null;
+    if (f.node) signer = String(f.node).toLowerCase() === r.node.id.toLowerCase() ? "the node you named with --node" : null;
+    else if (r.node.id === whoami().id) signer = "this machine's own key";
+    else { try { const n = await cloud(url).node(); if (n.node.id === r.node.id) signer = `the node at ${host(url)}`; } catch { signer = undefined; } }
     out(row("session", short(r.session)));
     out(row("seconds", String(r.seconds)));
     out(row("paid", money(r.paid)));
     out(row("node", short(r.node.id)));
-    out(`\n  ${ok("✓")} ${bold("Valid receipt.")} ${dim("The ed25519 signature matches the node's key, checked on this machine.")}\n`);
-    return 0;
+    if (signer) { out(`\n  ${ok("✓")} ${bold("Valid receipt.")} ${dim(`Signed by ${signer}, checked on this machine.`)}\n`); return 0; }
+    if (signer === undefined) { out(`\n  ${red("!")} ${bold("Signature is intact, signer not confirmed.")} ${dim(`Could not reach ${host(url)} to compare its key. Compare the node id above yourself, or pass --node <id>.`)}\n`); return 3; }
+    out(`\n  ${red("✗")} ${bold("Unknown signer.")} ${dim(`The signature is intact, but the key is not ${f.node ? "the node you named" : `the node at ${host(url)} or this machine`}. Anyone can sign a receipt with their own key, so do not trust this one unless you know that node. To accept it: --node ${r.node.id}`)}\n`);
+    return 1;
   }
 
   if (cmd === "account") {
@@ -229,6 +237,7 @@ async function main() {
     out(row("balance", bold(a.balance) + ` ${cur}`, a.held !== "0.000000" ? `${a.held} held by open sessions` : ""));
     out(row("rate", `${n.rate} ${cur}/s`, `workers ${n.workers.join(", ")}`));
     if (a.trial) out(row("trial", ok(`${a.trial} ${cur}`), "free time added to this new account, once"));
+    else if (a.balance === "0.000000" && a.held === "0.000000" && !(a.deposits || []).length && !a.sessions.length) out(row("trial", dim("not added"), "given to a limited number of new accounts per network each day"));
     if (n.deposit) {
       out(row("fund", n.deposit.fundUrl ? `${n.deposit.fundUrl}?account=${a.account}` : `vault ${n.deposit.vault}`));
       out(row("", dim(`or ${n.deposit.method} on the vault ${n.deposit.vault}, chain ${n.deposit.chainId}`)));
@@ -241,7 +250,7 @@ async function main() {
       out("\n" + rule("sessions"));
       for (const x of a.sessions) out(`  ${new Date(x.opened).toISOString().slice(0, 19).replace("T", " ")}  ${short(x.id)}  ${String(x.seconds ?? "-").padStart(5)} s  ${(x.paid ?? "-").padStart(9)}  ${x.worker}  ${dim(String(x.status).replace(/_/g, " "))}`);
     }
-    out(a.trial ? `\n  ${dim("Try it:")} elapsen run --cloud --budget ${a.trial.replace(/0+$/, "")} -- echo hello\n` : "");
+    out(a.trial ? `\n  ${dim("Try it:")} elapsen run --cloud -- echo hello\n` : "");
     return 0;
   }
 

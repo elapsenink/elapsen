@@ -1,6 +1,6 @@
 {
   "name": "elapsen",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Per-second compute for agents: run any command locally or in a Elapsen Cloud sandbox, pay for the seconds it ran, get a signed receipt.",
   "type": "module",
   "bin": {

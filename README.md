@@ -6,7 +6,7 @@ Per-second compute and settlement for agents. Wrap any command, pay only for the
 
 ```
 $ elapsen run --budget 2.00 -- python scraper.py
-  elapsen 0.1.6 · local run
+  elapsen 0.1.7 · local run
 
   session   0x7f3a…c21e
   node      0x3a93…306e  this machine
@@ -54,7 +54,7 @@ elapsen run --worker python --budget 0.05 -- python -c "print(6*7)"
 ```
 
 ```
-  elapsen 0.1.6 · cloud run
+  elapsen 0.1.7 · cloud run
 
   session   0xe964…5e47
   node      0x7efd…af48  <your node>
@@ -76,7 +76,7 @@ elapsen run --worker python --budget 0.05 -- python -c "print(6*7)"
 
 - Opening a session holds the budget from your balance. Stopping it pays the seconds the sandbox was up (per started second) and returns the rest.
 - When the budget runs out the sandbox is destroyed. An idle sandbox is closed after 2 minutes on elapsen.cloud (5 by default).
-- Workers: `shell` (POSIX sh), `python` (3.12), `node` (24). On elapsen.cloud each session is a bubblewrap sandbox (`ELAPSEN_RUNNER=bwrap`): no network, separate namespaces, a seccomp filter, a read-only system, a private `/work` deleted at the end, up to 150 MB of memory, half a CPU core, 64 processes and 64 MB per file. A self-hosted node can use `ELAPSEN_RUNNER=docker` instead (one container per session, optional gVisor).
+- Workers: `shell` (POSIX sh), `python` (3.12), `node` (24). On elapsen.cloud each session is a bubblewrap sandbox (`ELAPSEN_RUNNER=bwrap`): no network, separate namespaces, a seccomp filter, read-only programs and libraries, a private `/work` deleted at the end, and 64 MB per file. Open sandboxes share up to 150 MB of memory, half a CPU core and 64 processes. A self-hosted node can use `ELAPSEN_RUNNER=docker` instead (one container per session, optional gVisor).
 - The receipt is signed by the node; `elapsen verify` checks it, and the CLI refuses a receipt signed by a different node than the one that opened the session.
 - Plain `http://` is only accepted for localhost.
 
@@ -108,7 +108,7 @@ Signed requests carry `x-elapsen-key` (spki, base64), `x-elapsen-ts` (ms), `x-el
 
 ## Elapsen Scan
 
-[elapsen.cloud/scan](https://elapsen.cloud/scan) lists every session the public node has closed, with live totals. Opening one fetches its receipt and checks the ed25519 signature in your browser (WebCrypto), with a tamper test: edit the seconds or the price and the check fails. Cloud runs on the public node print their Scan link.
+[elapsen.cloud/scan](https://elapsen.cloud/scan) lists the latest sessions on the public node with live totals, and opens any session by its id. Opening one fetches its receipt and checks the ed25519 signature in your browser (WebCrypto), with a tamper test: edit the seconds or the price and the check fails. Cloud runs on the public node print their Scan link.
 
 ## Agents (MCP)
 
@@ -161,7 +161,7 @@ To try it locally: `ELAPSEN_RUNNER=docker node server/main.js` with Docker runni
 | `elapsen run [--budget 2.00] [--worker name] [--cloud [url]] -- <cmd> [args]` | Runs the command, meters it by the second, stops it if the budget runs out, signs a receipt. Exits with the command's exit code (124 if the budget ran out). |
 | `elapsen quote <seconds> [--rate]` | What that many seconds cost. |
 | `elapsen receipts [--json]` | Every receipt on this machine, newest first. |
-| `elapsen verify <file \| session id>` | Checks a receipt's signature. Any edit to any field breaks it. |
+| `elapsen verify <file \| session id>` | Checks a receipt's signature and who signed it (the public node, this machine, or `--node <id>`). Any edit to any field breaks it. |
 | `elapsen account [--cloud [url]]` | Your account id, and with a node, its balance and recent sessions. |
 | `elapsen whoami` | Your key's id and public key. |
 | `elapsen mcp [--max-budget 0.10]` | MCP server on stdio for agents; `elapsen mcp setup` prints the client config. |
@@ -219,7 +219,7 @@ cd contracts && npm install && npx hardhat test
 # deposits end to end: (cd contracts && npx hardhat node) & ELAPSEN_TEST_CHAIN=http://127.0.0.1:8545 npm test
 ```
 
-The landing page is in `web/` and the Blender scene for its hero in `blender/scenes.py`.
+The landing page is in `web/`.
 
 ## License
 

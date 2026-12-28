@@ -111,6 +111,9 @@ export function createApp({ ledger, runner, key, trial = null, rate = "0.0004", 
       if (live.size >= maxSessions) throw http(503, "this node is full, try again shortly");
       const acct = ledger.ensure(who.account, who.pub);
       grant(acct, req);
+      // a budget is a ceiling, so an account that holds less than it asked for opens with what it has (whole seconds)
+      const have = ledger.account(acct.id).balance, fits = have - (have % rateM);
+      if (budget > have && fits >= minBudgetM) budget = fits;
       if (ledger.countOpen(acct.id) >= maxPerAccount) throw http(429, maxPerAccount === 1 ? "you already have a session open; close it first (one per account)" : `at most ${maxPerAccount} open sessions per account`);
       const id = "0x" + randomBytes(32).toString("hex");
       const maxSeconds = Number(budget / rateM);

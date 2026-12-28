@@ -134,7 +134,7 @@ npm install -g elapsen</code></pre>
       <p>Without <code>--cloud</code> the command runs on your own machine. Seconds are metered and the receipt is signed for real, but no money moves (<code>settlement: local</code>). Use it to see how billing works on your own machine.</p>
 <pre><code>$ elapsen run --budget 2.00 -- python scraper.py
 
-  elapsen 0.1.6 · local run
+  elapsen 0.1.7 · local run
 
   session   0x7f3a…c21e
   node      0x3a93…306e  this machine
@@ -170,7 +170,7 @@ export ELAPSEN_CLOUD=https://elapsen.cloud</code></pre>
         <li>Workers: <code>shell</code> (POSIX sh), <code>python</code> (3.12), <code>node</code> (24).</li>
         <li>To run several commands, wrap them in one shell: <code>elapsen run --worker shell -- sh -c 'cmd1; cmd2'</code>.</li>
         <li>No install needed to try it: the <a class="l" href="/play">Playground</a> makes a key in your browser, runs your code in the sandbox and checks the receipt.</li>
-        <li>Every closed session is listed on <a class="l" href="/scan">Elapsen Scan</a>, where the receipt is verified in your browser. The CLI and the MCP server print its link after each cloud run.</li>
+        <li>Recent sessions are listed on <a class="l" href="/scan">Elapsen Scan</a>, and any session opens there by its id, with the receipt verified in your browser. The CLI and the MCP server print its link after each cloud run.</li>
         <li>Anyone can check the node: <a class="l" href="https://elapsen.cloud/v1/node">/v1/node</a> (rate, limits, vault), <a class="l" href="https://elapsen.cloud/v1/stats">/v1/stats</a> (sessions run, seconds metered, deposits, recent receipts) and <code>/v1/receipts/&lt;session&gt;</code> for any closed session. <code>elapsen verify</code> takes that URL.</li>
       </ul>
     </section>
@@ -216,13 +216,13 @@ npx elapsen mcp setup</code></pre>
 
     <section id="limits">
       <h2>Sandbox limits</h2>
-      <p>Each session runs in its own bubblewrap sandbox: separate namespaces, a seccomp filter on kernel calls, a read-only system and a private <code>/work</code> folder that is deleted when the session stops.</p>
+      <p>Each session runs in its own bubblewrap sandbox: separate namespaces, a seccomp filter on kernel calls, read-only programs and libraries, and a private <code>/work</code> folder that is deleted when the session stops.</p>
       <div class="facts">
         <div><b>0.0004 USDC</b><span>per second, per started second</span></div>
         <div><b>2 USDC</b><span>largest budget per session</span></div>
         <div><b>1 session</b><span>open at a time per account</span></div>
-        <div><b>150 MB · 0.5 CPU</b><span>memory and compute, 64 processes</span></div>
-        <div><b>No network</b><span>read-only root, writable <code>/work</code></span></div>
+        <div><b>150 MB · 0.5 CPU</b><span>shared by open sandboxes, 64 processes</span></div>
+        <div><b>No network</b><span>read-only runtime, writable <code>/work</code></span></div>
         <div><b>2 minutes</b><span>idle sandboxes are closed</span></div>
       </div>
     </section>
@@ -235,7 +235,7 @@ npx elapsen mcp setup</code></pre>
         <tr><td><code>elapsen account</code></td><td>Your account id. With a node: balance, deposits and recent sessions.</td></tr>
         <tr><td><code>elapsen quote &lt;seconds&gt;</code></td><td>What that many seconds cost.</td></tr>
         <tr><td><code>elapsen receipts</code></td><td>Every receipt on this machine, newest first. Add <code>--json</code> for scripts.</td></tr>
-        <tr><td><code>elapsen verify &lt;file&gt;</code></td><td>Checks a receipt's signature. Any edit to any field breaks it.</td></tr>
+        <tr><td><code>elapsen verify &lt;file&gt;</code></td><td>Checks a receipt's signature and that the node signed it. Any edit to any field breaks it.</td></tr>
         <tr><td><code>elapsen whoami</code></td><td>Your key's id and public key.</td></tr>
         <tr><td><code>elapsen mcp</code></td><td>Starts the MCP server on stdio for an agent. <code>elapsen mcp setup</code> prints the config for your client.</td></tr>
       </table>

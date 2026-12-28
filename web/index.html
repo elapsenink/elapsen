@@ -17,8 +17,8 @@
 <script defer src="/vendor/ScrollTrigger.min.js"></script>
 <script defer src="/vendor/lenis.min.js"></script>
 <script defer src="/mark.js?v=1"></script>
-<script defer src="/common.js?v=1"></script>
-<script defer src="/app.js?v=4"></script>
+<script defer src="/common.js?v=2"></script>
+<script defer src="/app.js?v=5"></script>
 <script type="module" src="/scene.js?v=20"></script>
 </head>
 <body>
@@ -89,7 +89,7 @@
         <p class="lead on-scene rv">An agent needs somewhere safe to run code. Elapsen opens a locked sandbox for it, counts the seconds, charges for exactly those and hands back proof of what ran. Here is the whole idea in four lines.</p>
       </div>
       <div class="about-grid">
-        <article class="glass card rv"><span class="n">01</span><dl class="fig" aria-label="Inside a session"><div><dt>Network</dt><dd>none</dd></div><div><dt>System</dt><dd>read-only</dd></div><div><dt>User</dt><dd>no root</dd></div><div><dt>Folder</dt><dd>deleted at stop</dd></div></dl><h3>Nothing leaves the box</h3><p>Every session is a fresh sandbox with no network, a read-only system and no root user. Its folder is deleted the moment the session stops.</p></article>
+        <article class="glass card rv"><span class="n">01</span><dl class="fig" aria-label="Inside a session"><div><dt>Network</dt><dd>none</dd></div><div><dt>Runtime</dt><dd>read-only</dd></div><div><dt>User</dt><dd>no root</dd></div><div><dt>Folder</dt><dd>deleted at stop</dd></div></dl><h3>Nothing leaves the box</h3><p>Every session is a fresh sandbox with no network, a read-only runtime and no root user. Its folder is deleted the moment the session stops.</p></article>
         <article class="glass card rv"><span class="n">02</span><dl class="fig" aria-label="Example session"><div><dt>Held</dt><dd>0.0200 USDC</dd></div><div><dt>Ran</dt><dd>6 s × 0.0004</dd></div><div><dt>Charged</dt><dd>0.0024 USDC</dd></div><div><dt>Returned</dt><dd>0.0176 USDC</dd></div></dl><h3>Pay for the seconds used</h3><p>Your budget is held when the session opens. When it stops, the node charges the seconds that ran and returns the rest at once.</p></article>
         <article class="glass card rv"><span class="n">03</span><dl class="fig" aria-label="Example receipt"><div><dt>Seconds</dt><dd>6</dd></div><div><dt>Paid</dt><dd>0.0024 USDC</dd></div><div><dt>Signature</dt><dd>ed25519</dd></div><div><dt>Verified</dt><dd>in your browser</dd></div></dl><h3>Every session ends in proof</h3><p>The node signs a receipt with its own key. Anyone can check it, and a single edited digit makes it fail.</p></article>
         <article class="glass card rv"><span class="n">04</span><dl class="fig" aria-label="Your account"><div><dt>Key</dt><dd>ed25519</dd></div><div><dt>Made</dt><dd>on your machine</dd></div><div><dt>Sign-up</dt><dd>none</dd></div><div><dt>Password</dt><dd>none</dd></div></dl><h3>Your key is your account</h3><p>The first run creates an ed25519 key on your machine. No sign-up, no password: every request is signed with that key.</p></article>
@@ -271,7 +271,7 @@
             <article class="st card"><b class="num" id="n-sessions">–</b><span>Sessions closed</span><p>Each one ended with a receipt signed by the node.</p></article>
             <article class="st card"><b class="num"><span id="n-seconds">–</span><small>s</small></b><span>Seconds metered</span><p>Every started second of every session, added up.</p></article>
             <article class="st card"><b class="num"><span id="n-paid">–</span><small>USDC</small></b><span>Paid for compute</span><p>What sessions were charged, at 0.0004 USDC a second.</p></article>
-            <article class="st card"><b class="num" id="n-accounts">–</b><span>Accounts</span><p>Keys that have opened a session on this node.</p></article>
+            <article class="st card"><b class="num" id="n-accounts">–</b><span>Accounts</span><p>Keys that have signed in to this node.</p></article>
           </div>
         </div>
       </div>
@@ -362,8 +362,8 @@
         <div class="faq-list" id="faq-list">
           <details><summary>What does it cost?</summary><div class="ans"><p>0.0004 USDC for every started second a session is open. A 12 second run costs 0.0048 USDC. Whatever is left of your budget returns to your balance when the session stops.</p></div></details>
           <details><summary>Can I try it without paying?</summary><div class="ans"><p>Yes. A new account gets 0.02 USDC of cloud time on its first request, about 50 seconds. You can also use the <a href="/play">playground</a> in your browser, or run on your own machine for free by leaving out <code>--cloud</code>.</p></div></details>
-          <details><summary>What can run inside a session?</summary><div class="ans"><p>Any command in one of three workers: Python 3.12, Node 24 or a plain POSIX shell. Each session gets up to 150 MB of memory, half a CPU core, 64 processes and 64 MB per file.</p></div></details>
-          <details><summary>Can code in the sandbox reach the internet or my machine?</summary><div class="ans"><p>No. The sandbox has no network, its own namespaces, a syscall filter and a read-only system. It only sees its private <code>/work</code> folder, which is deleted when the session stops.</p></div></details>
+          <details><summary>What can run inside a session?</summary><div class="ans"><p>Any command in one of three workers: Python 3.12, Node 24 or a plain POSIX shell. Files can be up to 64 MB each. Open sandboxes share up to 150 MB of memory, half a CPU core and 64 processes.</p></div></details>
+          <details><summary>Can code in the sandbox reach the internet or my machine?</summary><div class="ans"><p>No. The sandbox has no network, its own namespaces, a syscall filter and a read-only runtime. Anything it writes outside <code>/work</code> is gone when the command ends. It only sees its private <code>/work</code> folder, which is deleted when the session stops.</p></div></details>
           <details><summary>Where is my account kept?</summary><div class="ans"><p>In <code>~/.elapsen</code> on your machine, as an ed25519 key made on the first run. There is no sign-up and no password. Every request is signed with that key, and unsigned or replayed requests are refused.</p></div></details>
           <details><summary>How do I add funds?</summary><div class="ans"><p>Run <code>elapsen account</code> to print your account address, then deposit USDC on Ink from any wallet on the <a href="/fund">fund page</a>. The node credits it after 3 confirmations. Deposits pay for compute on the node; unused session budget always returns to your balance.</p></div></details>
           <details><summary>How do I know a receipt is real?</summary><div class="ans"><p>Run <code>elapsen verify</code> on it, or paste the session id into <a href="/scan">Elapsen Scan</a>. The check is the same in both: the signature must match every field, so one changed digit makes it fail.</p></div></details>

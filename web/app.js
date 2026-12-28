@@ -197,8 +197,8 @@
   /* ---------------- the node specification ---------------- */
   const HOW = [
     ["Workers", "Three workers to pick from", "Python 3.12, Node 24 or a plain POSIX shell. Pick the one your agent needs and run any command inside it.", [["Python and Node", "The python worker ships numpy and matplotlib for data work."], ["Shell", "A plain POSIX sh for quick commands."]]],
-    ["Limits", "150 MB and half a core", "Each session gets up to 150 MB of memory and half a CPU core. A command that goes over the memory limit is stopped.", [["Processes", "At most 64 at a time in one sandbox."], ["Files", "Up to 64 MB per file in /work."]]],
-    ["Sandbox", "A fresh box every session", "Its own namespaces, a syscall filter, a read-only system and no root user. There is no traffic in or out.", [["/work", "A private folder, deleted when the session stops."], ["Idle", "A session with no command running closes after 120 seconds."]]],
+    ["Limits", "150 MB and half a core", "Open sandboxes share up to 150 MB of memory and half a CPU core. A command that goes over the memory limit is stopped.", [["Processes", "At most 64 at a time across open sandboxes."], ["Files", "Up to 64 MB per file in /work."]]],
+    ["Sandbox", "A fresh box every session", "Its own namespaces, a syscall filter, a read-only runtime and no root user. There is no traffic in or out.", [["/work", "A private folder, deleted when the session stops."], ["Idle", "A session with no command running closes after 120 seconds."]]],
     ["Budget", "0.0004 USDC a second", "Billed per started second. The budget is held when the session opens and the unused part returns the moment it stops.", [["Smallest", "0.0004 USDC, which covers one second."], ["Largest", "2 USDC per session, which covers 5,000 seconds."]]],
     ["Keys", "Signed in both directions", "Your ed25519 key signs every request. The node's ed25519 key signs every receipt.", [["Requests", "Unsigned or replayed requests are refused."], ["Receipts", "Saved on your machine and checkable offline."]]],
     ["Deposits", "USDC on Ink", "Deposit into the Elapsen vault on chain 57073 from any wallet, straight to your account address.", [["Credited", "After 3 confirmations, once per deposit."], ["Free trial", "0.02 USDC for a new account, about 50 seconds."]]],
@@ -237,7 +237,7 @@
   const whereBtns = [...document.querySelectorAll("[data-where]")];
   function budgetError() {
     const b = Number(draft.budget);
-    return !/^\d+(\.\d{1,6})?$/.test(draft.budget.trim()) ? "Use a number like 0.20" : b < ENGINE.minBudget ? `At least ${ENGINE.minBudget} USDC` : b > ENGINE.maxBudget ? `At most ${ENGINE.maxBudget} USDC per session` : "";
+    return !/^\d+(\.\d{1,6})?$/.test(draft.budget.trim()) ? "Use a number like 0.02" : b < ENGINE.minBudget ? `At least ${ENGINE.minBudget} USDC` : b > ENGINE.maxBudget ? `At most ${ENGINE.maxBudget} USDC per session` : "";
   }
   function build() {
     const err = budgetError(), hint = $("b-hint");
