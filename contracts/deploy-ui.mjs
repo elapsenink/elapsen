@@ -29,7 +29,8 @@ $('conn').onclick=async()=>{try{if(!window.ethereum)return L('no browser wallet 
  try{await ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0xdef1'}]})}catch(e){await ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0xdef1',chainName:'Ink',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:['https://rpc-gel.inkonchain.com'],blockExplorerUrls:['https://explorer.inkonchain.com']}]})}
  const p=new ethers.BrowserProvider(ethereum);signer=await p.getSigner();const n=await p.getNetwork(),me=await signer.getAddress(),bal=await p.getBalance(me);
  $('who').innerHTML='Wallet <b>'+me+'</b> · chain '+n.chainId+' · '+Number(ethers.formatEther(bal)).toFixed(5)+' ETH';
- if(n.chainId!==57073n)return L('switch the wallet to Ink (57073)');if(bal===0n)L('this wallet has no ETH for gas');$('go').disabled=false}catch(e){L('error: '+(e.shortMessage||e.message))}};
+ if(n.chainId!==57073n)return L('switch the wallet to Ink (57073)');if(bal===0n){$('go').disabled=true;return L('this account has no ETH on Ink for gas. Pick the account that holds ETH on Ink in your wallet; this page follows it.')}L('ready to deploy from '+me);$('go').disabled=false}catch(e){L('error: '+(e.shortMessage||e.message))}};
+if(window.ethereum&&ethereum.on){ethereum.on('accountsChanged',()=>{L('wallet account changed, reading it again');$('conn').click()});ethereum.on('chainChanged',()=>$('conn').click())}
 $('go').onclick=async()=>{try{const me=await signer.getAddress(),owner=$('owner').value.trim()||me;if(!ethers.isAddress(owner))return L('owner is not an address');
  $('go').disabled=true;L('→ deploy ElapsenVault(USDC, '+owner+') · confirm in wallet');
  const c=await new ethers.ContractFactory(ART.abi,ART.bytecode,signer).deploy(USDC,owner);L('  sent '+c.deploymentTransaction().hash);
