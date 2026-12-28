@@ -133,10 +133,25 @@ npx elapsen run -- echo hello
 npm install -g elapsen</code></pre>
       <p>Without <code>--cloud</code> the command runs on your own machine. Seconds are metered and the receipt is signed for real, but no money moves (<code>settlement: local</code>). Use it to see how billing works on your own machine.</p>
 <pre><code>$ elapsen run --budget 2.00 -- python scraper.py
-<span class="o">✓</span> session opened   0x7f3a…c21e
-⧗ metered   412s  ████████████  0.1648 USDC
-<span class="o">✓</span> receipt signed   ~/.elapsen/receipts/0x7f3a….json
-<span class="o">✓</span> settled 0.1648 USDC · refund 1.8352 USDC (local run: metered and signed, no funds moved)</code></pre>
+
+  elapsen 0.1.6 · local run
+
+  session   0x7f3a…c21e
+  node      0x3a93…306e  this machine
+  worker    python
+  rate      0.0004 USDC/s
+  budget    2.00 USDC  up to 5,000 s
+
+  ── output ──────────────────────────────────────
+  (your command's output)
+  ────────────────────────────────────────────────
+
+  metered   412 s  of 5,000 s
+  paid      0.1648 USDC
+  refund    1.8352 USDC
+  receipt   ~/.elapsen/receipts/0x7f3a….json
+
+  <span class="o">✓</span> Receipt signed, session settled. Local run: metered and signed, no funds moved.</code></pre>
     </section>
 
     <section id="cloud">

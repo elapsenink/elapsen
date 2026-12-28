@@ -6,11 +6,24 @@ Per-second compute and settlement for agents. Wrap any command, pay only for the
 
 ```
 $ elapsen run --budget 2.00 -- python scraper.py
-✓ session opened   0x7f3a…c21e
-  rate 0.0004 USDC/s · budget 2.00 USDC · worker python · local node 0x3a93…306e
-⧗ metered   412s  ████████████  0.1648 USDC
-✓ receipt signed   ~/.elapsen/receipts/0x7f3a….json
-✓ settled 0.1648 USDC · refund 1.8352 USDC (local run: metered and signed, no funds moved · add --cloud for a paid sandbox)
+  elapsen 0.1.6 · local run
+
+  session   0x7f3a…c21e
+  node      0x3a93…306e  this machine
+  worker    python
+  rate      0.0004 USDC/s
+  budget    2.00 USDC  up to 5,000 s
+
+  ── output ──────────────────────────────────────
+  (your command's output)
+  ────────────────────────────────────────────────
+
+  metered   412 s  of 5,000 s
+  paid      0.1648 USDC
+  refund    1.8352 USDC
+  receipt   ~/.elapsen/receipts/0x7f3a….json
+
+  ✓ Receipt signed, session settled. Local run: metered and signed, no funds moved.
 ```
 
 > **Two modes.** *Local* (default) runs the command on your own machine: seconds are metered and receipts signed for real, but no money moves (`"settlement": "local"`). *Cloud* (`--cloud <url>`) runs it in a locked-down sandbox on a Elapsen node and pays from your balance on that node (`"settlement": "ledger"`). Balances are funded on chain through the ElapsenVault contract (or credited by the operator).
@@ -41,12 +54,24 @@ elapsen run --worker python --budget 0.05 -- python -c "print(6*7)"
 ```
 
 ```
-✓ session opened   0xe964…5e47  https://<your node>
-  rate 0.0004 USDC/s · budget 0.05 USDC · worker python (python:3.12-slim) · node 0x7efd…af48
+  elapsen 0.1.6 · cloud run
+
+  session   0xe964…5e47
+  node      0x7efd…af48  <your node>
+  worker    python  python:3.12-slim
+  rate      0.0004 USDC/s
+  budget    0.05 USDC  up to 125 s
+
+  ── output ──────────────────────────────────────
 42
-⧗ metered     1s  ░░░░░░░░░░░░  0.0004 USDC
-✓ receipt signed   ~/.elapsen/receipts/0xe964….json
-✓ settled 0.0004 USDC · refund 0.0496 USDC (ledger)
+  ────────────────────────────────────────────────
+
+  metered   1 s  of 125 s
+  paid      0.0004 USDC
+  refund    0.0496 USDC
+  receipt   ~/.elapsen/receipts/0xe964….json
+
+  ✓ Receipt signed, session settled. Paid from your balance on the node.
 ```
 
 - Opening a session holds the budget from your balance. Stopping it pays the seconds the sandbox was up (per started second) and returns the rest.

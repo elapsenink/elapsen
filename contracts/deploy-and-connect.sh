@@ -4,7 +4,7 @@
 # The deployer key is read without echo, kept only in this process, and never written to disk or sent to the server.
 set -euo pipefail
 cd "$(dirname "$0")"
-HOST="${ELAPSEN_SSH:?set ELAPSEN_SSH to your node server, e.g. ELAPSEN_SSH=root@1.2.3.4}"
+HOST="${ELAPSEN_SSH:?set ELAPSEN_SSH to your node server, e.g. ELAPSEN_SSH=root@1.2.3.4 (and ELAPSEN_SSH_KEY=~/.ssh/key if it needs one)}"
 
 read -r -p "Owner address (who may withdraw, 0x…): " OWNER
 [[ "$OWNER" =~ ^0x[0-9a-fA-F]{40}$ ]] || { echo "That is not an address."; exit 2; }
@@ -22,7 +22,28 @@ FROM=$(echo "$OUT" | sed -nE 's/.*ELAPSEN_VAULT_FROM=([0-9]+).*/\1/p')
 [ -n "$VAULT" ] && [ -n "$FROM" ] || { echo "Could not read the vault address from the deploy output."; exit 1; }
 
 echo "Connecting $VAULT (block $FROM) to the node…"
-# write the vault into the node service and restart it
-ssh "$HOST" "sed -i -e 's|^#\\?Environment=ELAPSEN_CHAIN_RPC=.*|Environment=ELAPSEN_CHAIN_RPC=https://rpc-gel.inkonchain.com|' -e 's|^#\\?Environment=ELAPSEN_CHAIN_ID=.*|Environment=ELAPSEN_CHAIN_ID=57073|' -e 's|^#\\?Environment=ELAPSEN_VAULT=.*|Environment=ELAPSEN_VAULT=$VAULT|' -e 's|^#\\?Environment=ELAPSEN_VAULT_FROM=.*|Environment=ELAPSEN_VAULT_FROM=$FROM|' -e 's|^#\\?Environment=ELAPSEN_TOKEN=.*|Environment=ELAPSEN_TOKEN=0x2D270e6886d130D724215A266106e6832161EAEd|' -e 's|^#\\?Environment=ELAPSEN_FUND_URL=.*|Environment=ELAPSEN_FUND_URL=https://elapsen.cloud/fund|' /etc/systemd/system/elapsen.service && systemctl daemon-reload && systemctl restart elapsen && sleep 2 && curl -fsS http://127.0.0.1:8787/v1/node"
+SSH=(ssh ${ELAPSEN_SSH_KEY:+-i "$ELAPSEN_SSH_KEY"} "$HOST")
+# Two layouts: the elapsen.cloud server (services elapsen-node + elapsen-site), or a self-hosted node (service elapsen, deploy/elapsen.service).
+"${SSH[@]}" "VAULT=$VAULT FROM=$FROM bash -s" <<'REMOTE'
+set -euo pipefail
+TOKEN=0x2D270e6886d130D724215A266106e6832161EAEd
+if [ -f /etc/systemd/system/elapsen-node.service ]; then
+  U=/etc/systemd/system/elapsen-node.service
+  sed -i -E "s|ELAPSEN_VAULT=[^ ]*|ELAPSEN_VAULT=$VAULT|; s|ELAPSEN_VAULT_FROM=[^ ]*|ELAPSEN_VAULT_FROM=$FROM|" "$U"
+  grep -q "ELAPSEN_VAULT=$VAULT" "$U" || { echo "Could not write the vault into $U"; exit 1; }
+  mkdir -p /etc/systemd/system/elapsen-site.service.d
+  printf '[Service]\nEnvironment=ELAPSEN_VAULT=%s ELAPSEN_NODE_URL=https://elapsen.cloud\n' "$VAULT" > /etc/systemd/system/elapsen-site.service.d/vault.conf
+  systemctl daemon-reload; systemctl restart elapsen-node elapsen-site; sleep 3
+  PORT=$(grep -o 'ELAPSEN_PORT=[0-9]*' "$U" | head -1 | cut -d= -f2)
+else
+  U=/etc/systemd/system/elapsen.service
+  set_env() { if grep -q "^#\?Environment=$1=" "$U"; then sed -i "s|^#\?Environment=$1=.*|Environment=$1=$2|" "$U"; else sed -i "/^\[Service\]/a Environment=$1=$2" "$U"; fi; }
+  set_env ELAPSEN_CHAIN_RPC https://rpc-gel.inkonchain.com; set_env ELAPSEN_CHAIN_ID 57073; set_env ELAPSEN_VAULT "$VAULT"; set_env ELAPSEN_VAULT_FROM "$FROM"
+  set_env ELAPSEN_TOKEN "$TOKEN"; set_env ELAPSEN_FUND_URL https://elapsen.cloud/fund
+  systemctl daemon-reload; systemctl restart elapsen; sleep 3
+  PORT=$(grep -o 'ELAPSEN_PORT=[0-9]*' "$U" | head -1 | cut -d= -f2); PORT=${PORT:-8787}
+fi
+curl -fsS "http://127.0.0.1:$PORT/v1/node" | grep -o '"deposit":{[^}]*}' || { echo "The node is up but does not report the vault yet."; exit 1; }
+REMOTE
 echo
 echo "Done. Deposits: https://elapsen.cloud/fund"

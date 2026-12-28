@@ -1,9 +1,10 @@
 // Watches a ElapsenVault on chain and credits each Deposit to the ledger, once, after N confirmations.
 // Plain JSON-RPC (eth_blockNumber, eth_getLogs), no web3 library.
+// Logs are read 900 blocks at a time: the public Ink RPC refuses eth_getLogs over more than 1,000 blocks.
 // keccak256("Deposit(bytes20,address,uint256)"), checked against the compiled contract in contracts/test
 export const DEPOSIT_TOPIC = "0x6c362c23daa171c50a02f9217f2c1a49915ed78f671d2114ecb1896fc7462fa1";
 
-export function watchDeposits({ ledger, rpc, vault, from = 0, confirmations = 3, every = 15_000, chunk = 2_000, log = () => {} }) {
+export function watchDeposits({ ledger, rpc, vault, from = 0, confirmations = 3, every = 15_000, chunk = 900, log = () => {} }) {
   let id = 0, timer = null, stopped = false;
   const call = async (method, params) => {
     const r = await fetch(rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params }), signal: AbortSignal.timeout(20_000) });

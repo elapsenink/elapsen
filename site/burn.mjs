@@ -114,7 +114,8 @@ export async function saveToken({ ca, symbol, pool }) {
   }
   let warn = null;
   if (out.ca && !out.pool) warn = "Saved. Add the token's Uniswap v4 pool to turn on buybacks and dollar amounts.";
-  else if (out.ca) { const ok = await again(() => tokenPriceEth(out.ca, launchOf(out.ca))).then(() => true, () => false); if (!ok) warn = "Saved, but that pool has no price on Ink. Check the fee, tick spacing and hook."; }
+  // checks the pool being saved (the one on disk is still the old one)
+  else if (out.ca) { const ok = await again(() => tokenPriceEth(out.ca, { pool: out.pool })).then(() => true, () => false); if (!ok) warn = "Saved, but that pool has no price on Ink. Check the fee, tick spacing and hook."; }
   write("token.json", out); log("info", `Token set: ${out.ca || "(none)"} $${out.symbol}`); cache = null;
   return { config: out, warn };
 }

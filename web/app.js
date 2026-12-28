@@ -86,21 +86,26 @@
   /* ---------------- the simulated terminal: one cloud run, start to receipt ---------------- */
   const pre = $("term");
   const S = (c, s) => `<span class="${c}">${esc(s)}</span>`;
-  const bar = (f, w) => S("a", "█".repeat(Math.round(f * w))) + S("g", "░".repeat(w - Math.round(f * w)));
+  const bar = (f, w) => S("ok", "━".repeat(Math.max(1, Math.round(f * w)))) + S("g", "─".repeat(w - Math.max(1, Math.round(f * w))));
   const RUN = `npx ${V.NPM} run --cloud --worker python -- python3 job.py`;
+  const trow = (k, v, note) => "  " + S("g", k.padEnd(9)) + " " + v + (note ? "  " + S("g", note) : "");
   function frame(k, done) {
     const sec = Math.min(8, k), price = (Math.max(1, sec) * ENGINE.rate).toFixed(4);
     const lines = [
-      S("ok", "✓") + " session opened   " + S("w", "0xe964…5e47"),
-      S("g", "  rate 0.0004 USDC/s · budget 0.02 USDC · worker python · node 0x7efd…af48"),
+      "  " + S("w", "elapsen") + S("g", " · cloud run"), "",
+      trow("session", "0xe964…5e47"),
+      trow("node", "0xc5d6…8050", "elapsen.cloud"),
+      trow("worker", "python", "python3.12"),
+      trow("budget", "0.02 USDC", "up to 50 s"),
+      "", S("g", "  ── output ──────────────────────────────"),
     ];
-    if (k >= 2) lines.push("rows read     " + S("w", "1,204"));
-    if (k >= 5) lines.push("chart saved   " + S("w", "/work/chart.png"));
-    lines.push(S("a", "⧗") + " metered   " + S("w", String(sec).padStart(2) + "s") + "  " + bar(sec / 8, 12) + "  " + S("a", price + " USDC"));
-    if (done) {
-      lines.push(S("ok", "✓") + " receipt signed   " + S("g", "~/.elapsen/receipts/0xe964….json"));
-      lines.push(S("ok", "✓") + " settled " + S("w", "0.0032 USDC") + S("g", " · refund 0.0168 USDC (ledger)"));
-    }
+    if (k >= 2) lines.push("rows read     1,204");
+    if (k >= 5) lines.push("chart saved   /work/chart.png");
+    if (!done) lines.push(trow("running", String(sec).padStart(2) + " s", "") + "  " + bar(sec / 8, 20) + "  " + price);
+    else lines.push(S("g", "  ────────────────────────────────────────"), "",
+      trow("metered", "8 s", "of 50 s"), trow("paid", S("w", "0.0032") + " USDC"), trow("refund", "0.0168 USDC"),
+      trow("receipt", "~/.elapsen/receipts/0xe964….json"), "",
+      "  " + S("ok", "✓") + " Receipt signed, session settled.");
     return lines.join("\n");
   }
   let termOn = false;
@@ -194,7 +199,7 @@
     ["Workers", "Three workers to pick from", "Python 3.12, Node 24 or a plain POSIX shell. Pick the one your agent needs and run any command inside it.", [["Python and Node", "The python worker ships numpy and matplotlib for data work."], ["Shell", "A plain POSIX sh for quick commands."]]],
     ["Limits", "150 MB and half a core", "Each session gets up to 150 MB of memory and half a CPU core. A command that goes over the memory limit is stopped.", [["Processes", "At most 64 at a time in one sandbox."], ["Files", "Up to 64 MB per file in /work."]]],
     ["Sandbox", "A fresh box every session", "Its own namespaces, a syscall filter, a read-only system and no root user. There is no traffic in or out.", [["/work", "A private folder, deleted when the session stops."], ["Idle", "A session with no command running closes after 120 seconds."]]],
-    ["Budget", "0.0004 USDC a second", "Billed per started second. The budget is held when the session opens and the unused part returns the moment it stops.", [["Smallest", "0.01 USDC, which covers 25 seconds."], ["Largest", "2 USDC per session, which covers 5,000 seconds."]]],
+    ["Budget", "0.0004 USDC a second", "Billed per started second. The budget is held when the session opens and the unused part returns the moment it stops.", [["Smallest", "0.0004 USDC, which covers one second."], ["Largest", "2 USDC per session, which covers 5,000 seconds."]]],
     ["Keys", "Signed in both directions", "Your ed25519 key signs every request. The node's ed25519 key signs every receipt.", [["Requests", "Unsigned or replayed requests are refused."], ["Receipts", "Saved on your machine and checkable offline."]]],
     ["Deposits", "USDC on Ink", "Deposit into the Elapsen vault on chain 57073 from any wallet, straight to your account address.", [["Credited", "After 3 confirmations, once per deposit."], ["Free trial", "0.02 USDC for a new account, about 50 seconds."]]],
   ];

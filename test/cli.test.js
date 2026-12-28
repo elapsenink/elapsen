@@ -56,8 +56,8 @@ test("cli run, receipts and verify", () => {
   const run = cli(["run", "--budget", "0.5", "--", process.execPath, "-e", "console.log('done')"], home);
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /done/);
-  assert.match(run.stderr, /receipt signed/);
-  const id = run.stderr.match(/session opened\s+(0x[0-9a-f]{4})/)[1];
+  assert.match(run.stderr, /Receipt signed/);
+  const id = run.stderr.match(/session\s+(0x[0-9a-f]{4})/)[1];
   const list = cli(["receipts", "--json"], home);
   const [r] = JSON.parse(list.stdout);
   assert.ok(r.session.startsWith(id));
@@ -66,7 +66,7 @@ test("cli run, receipts and verify", () => {
   writeFileSync(bad, JSON.stringify({ ...r, paid: "0.000000 USDC" }));
   const v = cli(["verify", bad], home);
   assert.equal(v.status, 1);
-  assert.match(v.stdout, /invalid/);
+  assert.match(v.stdout, /Invalid receipt/);
 });
 
 test("cli fails cleanly without a command", () => {

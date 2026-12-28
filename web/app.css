@@ -613,3 +613,5 @@ td a:hover { text-decoration-color: var(--ink); }
 @media (max-width: 1100px) { .oss span { display: none; } .oss { padding: 11px; } }
 @media (min-width: 861px) { .pill-nav .m-only { display: none; } }
 @media (max-width: 860px) { .pill .nav-rule, .pill .oss, .pill .icon-btn { display: none; } }
+
+.term pre { min-height: 400px; }

@@ -6,37 +6,58 @@ import { constants } from "node:os";
 import { open, quote, receipts, verifyReceipt, whoami, cloud, DEFAULT_RATE, DEFAULT_CLOUD, scanUrl } from "../src/index.js";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+
+/* ---------- how the CLI looks: one accent, a dim grey, labels in a fixed column. Colour only on a terminal, never with NO_COLOR. ---------- */
 const tty = process.stderr.isTTY && !process.env.NO_COLOR;
-const c = (n) => (s) => (tty ? `\x1b[${n}m${s}\x1b[0m` : String(s));
-const dim = c("90"), ok = c("36"), warm = c("33"), bold = c("1"), red = c("31");
+const sgr = (n) => (s) => (tty ? `\x1b[${n}m${s}\x1b[0m` : String(s));
+const dim = sgr("2"), bold = sgr("1"), ok = sgr("38;5;108"), red = sgr("38;5;167");
 const short = (h) => h.slice(0, 6) + "…" + h.slice(-4);
+const money = (m) => String(m).replace(/(\.\d{4})\d+/, "$1");
+const home = (p) => (process.env.HOME ? p.replace(process.env.HOME, "~") : p);
+const host = (u) => { try { return new URL(u).host; } catch { return u; } };
+const row = (k, v, note) => `  ${dim(k.padEnd(9))} ${v}${note ? "  " + dim(note) : ""}`;
+const title = (what) => `\n  ${bold("elapsen")} ${dim(pkg.version + " · " + what)}\n`;
+const rule = (label = "") => "  " + dim(label ? `── ${label} ` + "─".repeat(Math.max(4, 44 - label.length)) : "─".repeat(48));
+const bar = (n, max) => { const w = 24, k = Math.max(n > 0 ? 1 : 0, Math.min(w, Math.round((n / max) * w))); return ok("━".repeat(k)) + dim("─".repeat(w - k)); };
 const err = (...a) => process.stderr.write(a.join(" ") + "\n");
+const out = (...a) => console.log(a.join(" "));
+const fail = (msg, hint) => { err(`  ${red("✗")} ${msg}`); if (hint) err(`    ${dim(hint)}`); };
 
-const HELP = `${bold("elapsen")} ${pkg.version} · per-second compute with signed receipts
+const sec = (t) => dim(t.toUpperCase());
+const cmdRow = (c, d) => `    ${c.padEnd(26)}${dim(d)}`;
+const HELP = `${title("per-second compute for agents, with signed receipts")}
+  ${sec("Usage")}
+    elapsen <command> [options]
 
-${bold("Usage")}
-  elapsen run [--budget 2.00] [--rate ${DEFAULT_RATE}] [--worker name] -- <command> [args...]
-  elapsen run --cloud [url] [--budget 0.24] [--worker shell|python|node] -- <command> [args...]
-  elapsen account [--cloud [url]]
-  elapsen quote <seconds> [--rate ${DEFAULT_RATE}]
-  elapsen receipts [--json]
-  elapsen verify <receipt.json | session id | receipt URL>
-  elapsen whoami
-  elapsen mcp [--cloud url] [--max-budget 0.10]   ${dim("# MCP server: agents rent the sandbox themselves")}
-  elapsen mcp setup                              ${dim("# print the config for Claude Code, Claude Desktop, Cursor")}
+  ${sec("Commands")}
+${cmdRow("run -- <command>", "Run a command, metered by the second")}
+${cmdRow("account", "Your account id; with --cloud, balance and sessions")}
+${cmdRow("quote <seconds>", "What that many seconds cost")}
+${cmdRow("receipts", "Every receipt saved on this machine (--json)")}
+${cmdRow("verify <receipt>", "Check a receipt: a file, a session id or a URL")}
+${cmdRow("whoami", "Your key and where it is stored")}
+${cmdRow("mcp", "Start the MCP server, so agents rent the sandbox")}
+${cmdRow("mcp setup", "Config for Claude Code, Claude Desktop, Cursor")}
 
-${bold("Examples")}
-  elapsen run --budget 2.00 -- python scraper.py
-  elapsen run --budget 0.01 -- sleep 60        ${dim("# stopped at 25 s when the budget runs out")}
-  elapsen verify ~/.elapsen/receipts/0x….json
+  ${sec("Run options")}
+${cmdRow("--cloud [url]", "Run in a sealed sandbox on a node")}
+${cmdRow("", "bare --cloud uses ELAPSEN_CLOUD, else " + DEFAULT_CLOUD)}
+${cmdRow("--budget <USDC>", "Most this run may cost (2.00 local, 0.24 cloud)")}
+${cmdRow("--worker <name>", "Cloud: shell, python or node")}
+${cmdRow("--rate <USDC/s>", "Local runs only (default " + DEFAULT_RATE + ")")}
+${cmdRow("--local", "Ignore ELAPSEN_CLOUD for this run")}
 
-Money is in USDC, billed per started second.
-Local mode (default): your machine is the worker, receipts are signed by a
-local key and no funds move (settlement: local).
-Cloud mode (--cloud, --cloud <url> or ELAPSEN_CLOUD; bare --cloud uses ELAPSEN_CLOUD,\nelse ${DEFAULT_CLOUD}): the command runs in a sandbox
-on a Elapsen node, paid from your balance there (settlement: ledger). Your
-account is your local key; \`elapsen account\` prints its id for funding.
-State lives in ~/.elapsen (ELAPSEN_HOME).`;
+  ${sec("Examples")}
+    elapsen run -- python scraper.py
+    elapsen run --cloud --budget 0.02 -- echo hello
+    elapsen run --budget 0.01 -- sleep 60   ${dim("stopped at 25 s, when the budget runs out")}
+    elapsen verify 0x7f3a…c21e
+
+  Money is in USDC, billed per started second.
+  ${bold("Local")} runs use your own machine: metered and signed, no funds move.
+  ${bold("Cloud")} runs use a sandbox on an Elapsen node, paid from your balance there.
+  Your account is the key in ~/.elapsen (ELAPSEN_HOME); no sign-up.
+`;
 
 function flags(argv) {
   const f = {}, rest = [];
@@ -53,77 +74,52 @@ function flags(argv) {
   return { f, rest };
 }
 
+/** One metered run, local or cloud: the same five rows before, the command's own output between two rules, the bill after. */
 async function run(f, cmd) {
-  if (!cmd.length) { err(red("✗"), "nothing to run. Put the command after --, e.g. elapsen run -- python main.py"); return 2; }
+  if (!cmd.length) { fail("nothing to run", "put the command after --, for example: elapsen run -- python main.py"); return 2; }
   const url = f.local ? null : (f.cloud ?? process.env.ELAPSEN_CLOUD);
-  if (url) return runCloud(f, cmd, url);
-  const worker = f.worker || basename(cmd[0]);
-  const bar = (n, max) => { const w = 12, k = Math.min(w, Math.round((n / max) * w)); return ok("█".repeat(k)) + dim("░".repeat(w - k)); };
-  let line = "", last = { seconds: 0, cost: "0.0000" };
-  const draw = () => { if (tty) process.stderr.write("\r\x1b[2K" + line); };
-  const clear = () => { if (tty && line) process.stderr.write("\r\x1b[2K"); };
-
-  const s = await open({ worker, budget: f.budget ?? "2.00", rate: f.rate ?? DEFAULT_RATE, onTick: (t) => {
-    last = t;
-    line = `${warm("⧗")} metering  ${String(t.seconds).padStart(4)}s  ${bar(t.seconds, t.max)}  ${t.cost} USDC`;
-    draw();
-  } });
-  err(`${ok("✓")} session opened   ${dim(short(s.id))}`);
-  err(`  rate ${s.rate.replace(/0+$/, "")} USDC/s · budget ${s.budget.replace(/0{1,4}$/, "")} USDC · worker ${worker} · ${dim("local node " + short(s.node))}`);
-
-  const onSig = () => {}; // let the child receive Ctrl-C; we still sign what was used
-  process.on("SIGINT", onSig);
-  let res;
-  try {
-    res = await s.exec(cmd, { stdio: "tee", onData: (k, b) => { clear(); (k === "stdout" ? process.stdout : process.stderr).write(b); draw(); } });
-  } catch (e) {
-    clear(); err(red("✗"), `could not start ${cmd[0]}: ${e.message}`);
-    res = { code: 127 };
-  }
-  process.off("SIGINT", onSig);
-  const r = await s.stop();
-  clear();
-  err(`${warm("⧗")} metered  ${String(r.seconds).padStart(4)}s  ${bar(r.seconds, s.maxSeconds)}  ${s.cost(r.seconds)} USDC`);
-  if (r.status === "budget_exhausted") err(`${red("■")} budget exhausted, command stopped after ${r.seconds}s`);
-  err(`${ok("✓")} receipt signed   ${dim(r.file.replace(process.env.HOME || "~", "~"))}`);
-  err(`${ok("✓")} settled ${warm(r.paid.replace(/(\.\d{4})\d+/, "$1"))} · refund ${r.refund.replace(/(\.\d{4})\d+/, "$1")} ${dim("(local run: metered and signed, no funds moved · add --cloud for a paid sandbox)")}`);
-  if (r.status === "budget_exhausted") return 124;
-  return res.code ?? (res.signal ? 128 + (constants.signals[res.signal] ?? 0) : 1); // 130 after Ctrl-C, like a shell
-}
-
-async function runCloud(f, cmd, url) {
-  const c = cloud(url);
-  const bar = (n, max) => { const w = 12, k = Math.min(w, Math.round((n / max) * w)); return ok("█".repeat(k)) + dim("░".repeat(w - k)); };
+  const isCloud = !!url, c = isCloud ? cloud(url) : null;
+  const worker = f.worker || (isCloud ? "shell" : basename(cmd[0]));
   let line = "";
   const draw = () => { if (tty) process.stderr.write("\r\x1b[2K" + line); };
   const clear = () => { if (tty && line) process.stderr.write("\r\x1b[2K"); };
-  const worker = f.worker || "shell";
+  const onTick = (t) => { line = `  ${dim("running".padEnd(9))} ${String(t.seconds).padStart(3)} s  ${bar(t.seconds, t.max)}  ${money(t.cost)}`; draw(); };
+
   let s;
   try {
-    s = await c.open({ worker, budget: f.budget ?? "0.24", onTick: (t) => { line = `${warm("⧗")} metering  ${String(t.seconds).padStart(4)}s  ${bar(t.seconds, t.max)}  ${t.cost}`; draw(); } });
+    s = isCloud ? await c.open({ worker, budget: f.budget ?? "0.24", onTick }) : await open({ worker, budget: f.budget ?? "2.00", rate: f.rate ?? DEFAULT_RATE, onTick });
   } catch (e) {
-    err(red("✗"), e.message);
-    if (e.status === 402) err(dim(`  fund your account first: elapsen account --cloud ${c.url}`));
-    return e.status === 402 ? 3 : 1;
+    if (isCloud && e.status === 402) { fail(e.message, `fund your account first: elapsen account --cloud ${c.url}`); return 3; }
+    fail(e.message); return 1;
   }
-  err(`${ok("✓")} session opened   ${dim(short(s.id))}  ${dim(c.url)}`);
-  const cur = s.currency || "USDC";
-  err(`  rate ${s.rate.replace(/0+$/, "")} ${cur}/s · budget ${s.budget.replace(/0{1,4}$/, "")} ${cur} · worker ${worker} (${s.image}) · ${dim("node " + short(s.node))}`);
-  let res = { code: 1 };
-  let interrupted = false;
-  const onSig = () => { interrupted = true; s.stop().catch(() => {}); };
-  process.once("SIGINT", onSig);
-  try { res = await s.exec(cmd, { onData: (k, b) => { clear(); (k === "stdout" ? process.stdout : process.stderr).write(b); draw(); } }); }
-  catch (e) { clear(); err(red("✗"), e.message); }
+  const cur = s.currency || "USDC", max = s.maxSeconds;
+  err(title(isCloud ? "cloud run" : "local run"));
+  err(row("session", short(s.id)));
+  err(row("node", short(s.node), isCloud ? host(c.url) : "this machine"));
+  err(row("worker", worker, isCloud && s.image ? s.image : ""));
+  err(row("rate", `${s.rate.replace(/0+$/, "")} ${cur}/s`));
+  err(row("budget", `${s.budget.replace(/0{1,4}$/, "")} ${cur}`, max ? `up to ${Number(max).toLocaleString("en-US")} s` : ""));
+  err("\n" + rule("output"));
+
+  let res = { code: 1 }, interrupted = false;
+  const onSig = isCloud ? () => { interrupted = true; s.stop().catch(() => {}); } : () => {}; // local: the child gets Ctrl-C itself; either way we sign what was used
+  process.on("SIGINT", onSig);
+  const onData = (k, b) => { clear(); (k === "stdout" ? process.stdout : process.stderr).write(b); draw(); };
+  try { res = await s.exec(cmd, isCloud ? { onData } : { stdio: "tee", onData }); }
+  catch (e) { clear(); fail(isCloud ? e.message : `could not start ${cmd[0]}: ${e.message}`); if (!isCloud) res = { code: 127 }; }
   process.off("SIGINT", onSig);
   const r = await s.stop();
   clear();
-  err(`${warm("⧗")} metered  ${String(r.seconds).padStart(4)}s  ${bar(r.seconds, s.maxSeconds)}  ${r.paid.replace(/(\.\d{4})\d+/, "$1")}`);
-  if (r.status === "budget_exhausted") err(`${red("■")} budget exhausted, the sandbox was stopped after ${r.seconds}s`);
-  err(`${ok("✓")} receipt signed   ${dim(r.file.replace(process.env.HOME || "~", "~"))}`);
-  err(`${ok("✓")} settled ${warm(r.paid.replace(/(\.\d{4})\d+/, "$1"))} · refund ${r.refund.replace(/(\.\d{4})\d+/, "$1")} ${dim("(ledger)")}`);
-  const scan = scanUrl(c.url, r.session);
-  if (scan) err(`${ok("✓")} public proof     ${scan}`);
+  err(rule() + "\n");
+  err(row("metered", `${r.seconds} s`, max ? `of ${Number(max).toLocaleString("en-US")} s` : ""));
+  err(row("paid", bold(money(r.paid).replace(/ .*/, "")) + ` ${cur}`));
+  err(row("refund", `${money(r.refund).replace(/ .*/, "")} ${cur}`));
+  err(row("receipt", home(r.file)));
+  const scan = isCloud ? scanUrl(c.url, r.session) : null;
+  if (scan) err(row("proof", scan));
+  err("");
+  if (r.status === "budget_exhausted") err(`  ${red("■")} Budget exhausted: ${isCloud ? "the sandbox" : "the command"} was stopped after ${r.seconds} s.`);
+  err(`  ${ok("✓")} Receipt signed, session settled. ${dim(isCloud ? "Paid from your balance on the node." : "Local run: metered and signed, no funds moved. Add --cloud for a paid sandbox.")}\n`);
   if (r.status === "budget_exhausted") return 124;
   if (interrupted) return 130;
   return res.code ?? (res.signal ? 128 + (constants.signals[res.signal] ?? 0) : 1); // 130 after Ctrl-C, like a shell
@@ -178,43 +174,74 @@ async function main() {
 
   if (cmd === "quote") {
     const n = Number(rest[0]);
-    if (!Number.isInteger(n) || n < 1) { err(red("✗"), "give a whole number of seconds, e.g. elapsen quote 600"); return 2; }
-    console.log(`${n}s at ${f.rate ?? DEFAULT_RATE} USDC/s = ${quote(n, f.rate ?? DEFAULT_RATE)} USDC`);
+    if (!Number.isInteger(n) || n < 1) { fail("give a whole number of seconds", "for example: elapsen quote 600"); return 2; }
+    const rate = f.rate ?? DEFAULT_RATE;
+    out(title("quote"));
+    out(row("seconds", n.toLocaleString("en-US")));
+    out(row("rate", `${rate} USDC/s`));
+    out(row("price", bold(money(quote(n, rate))) + " USDC") + "\n");
     return 0;
   }
 
   if (cmd === "receipts") {
     const list = receipts();
     if (f.json) { console.log(JSON.stringify(list, null, 2)); return 0; }
-    if (!list.length) { console.log("No receipts yet. Run something: elapsen run -- echo hello"); return 0; }
+    out(title(`${list.length} receipt${list.length === 1 ? "" : "s"} on this machine`));
+    if (!list.length) { out(`  ${dim("None yet. Run something:")} elapsen run -- echo hello\n`); return 0; }
+    out("  " + dim(`${"closed (UTC)".padEnd(19)}  ${"session".padEnd(11)}  ${"seconds".padStart(7)}  ${"paid".padStart(13)}  worker`));
     for (const r of list)
-      console.log(`${dim(r.closed.slice(0, 19).replace("T", " "))}  ${short(r.session)}  ${String(r.seconds).padStart(5)}s  ${r.paid.padStart(14)}  ${r.worker}${r.status === "completed" ? "" : "  " + red(r.status)}`);
+      out(`  ${r.closed.slice(0, 19).replace("T", " ")}  ${short(r.session)}  ${String(r.seconds).padStart(7)}  ${money(r.paid).padStart(13)}  ${r.worker}${r.status === "completed" ? "" : "  " + red(r.status.replace(/_/g, " "))}`);
+    out(`\n  ${dim("Check one:")} elapsen verify <session>\n`);
     return 0;
   }
 
   if (cmd === "verify") {
-    if (!rest[0]) { err(red("✗"), "give a receipt file or a session id"); return 2; }
+    if (!rest[0]) { fail("give a receipt", "a .json file, a session id or a receipt URL"); return 2; }
     let r;
-    try { r = await load(rest[0]); } catch (e) { err(red("✗"), e.message); return 2; }
+    try { r = await load(rest[0]); } catch (e) { fail(e.message); return 2; }
     const v = verifyReceipt(r);
-    if (v.ok) console.log(`${ok("✓")} valid · session ${short(r.session)} · ${r.seconds}s · paid ${r.paid} · signed by node ${short(r.node.id)}`);
-    else console.log(`${red("✗")} invalid · ${v.reason}`);
-    return v.ok ? 0 : 1;
+    out(title("verify"));
+    if (!v.ok) { out(`  ${red("✗")} ${bold("Invalid receipt")}  ${dim(v.reason)}\n`); return 1; }
+    out(row("session", short(r.session)));
+    out(row("seconds", String(r.seconds)));
+    out(row("paid", money(r.paid)));
+    out(row("node", short(r.node.id)));
+    out(`\n  ${ok("✓")} ${bold("Valid receipt.")} ${dim("The ed25519 signature matches the node's key, checked on this machine.")}\n`);
+    return 0;
   }
 
   if (cmd === "account") {
     const url = f.cloud ?? process.env.ELAPSEN_CLOUD;
     const w = whoami();
-    if (!url) { console.log(`account ${w.id}\n${dim("add --cloud to see your balance on the Elapsen node (new accounts get a small free trial there)")}`); return 0; }
+    if (!url) {
+      out(title("account"));
+      out(row("account", w.id));
+      out(`\n  ${dim("Add --cloud to see your balance on the Elapsen node. A new account gets a small free trial there.")}\n`);
+      return 0;
+    }
     const c = cloud(url);
     const [a, n] = await Promise.all([c.balance(), c.node()]);
     if (f.json) { console.log(JSON.stringify({ ...a, node: n }, null, 2)); return 0; }
     const cur = a.currency || "USDC";
-    console.log(`account ${a.account}\nnode    ${n.node.id} · ${c.url}\nbalance ${a.balance} ${cur}${a.held !== "0.000000" ? `  (${a.held} held by open sessions)` : ""}\nrate    ${n.rate} ${cur}/s · workers ${n.workers.join(", ")}`);
-    if (a.trial) console.log(ok(`trial   ${a.trial} ${cur} of free time added to this new account (once). Try: elapsen run --cloud -- echo hello`));
-    if (n.deposit) console.log(`fund    send ${cur} to vault ${n.deposit.vault} on chain ${n.deposit.chainId}: ${n.deposit.method} with account ${a.account}` + (n.deposit.fundUrl ? `\n        or open ${n.deposit.fundUrl}?account=${a.account}` : ""));
-    for (const d of a.deposits || []) console.log(dim(`  + ${d.amount} ${cur}  ${d.at.slice(0, 19).replace("T", " ")}  tx ${short(d.tx)}`));
-    for (const x of a.sessions) console.log(dim(`  ${new Date(x.opened).toISOString().slice(0, 19).replace("T", " ")}  ${short(x.id)}  ${String(x.seconds ?? "-").padStart(5)}s  ${(x.paid ?? "-").padStart(9)}  ${x.worker}  ${x.status}`));
+    out(title("account"));
+    out(row("account", a.account));
+    out(row("node", n.node.id, host(c.url)));
+    out(row("balance", bold(a.balance) + ` ${cur}`, a.held !== "0.000000" ? `${a.held} held by open sessions` : ""));
+    out(row("rate", `${n.rate} ${cur}/s`, `workers ${n.workers.join(", ")}`));
+    if (a.trial) out(row("trial", ok(`${a.trial} ${cur}`), "free time added to this new account, once"));
+    if (n.deposit) {
+      out(row("fund", n.deposit.fundUrl ? `${n.deposit.fundUrl}?account=${a.account}` : `vault ${n.deposit.vault}`));
+      out(row("", dim(`or ${n.deposit.method} on the vault ${n.deposit.vault}, chain ${n.deposit.chainId}`)));
+    }
+    if ((a.deposits || []).length) {
+      out("\n" + rule("deposits"));
+      for (const d of a.deposits) out(`  ${d.at.slice(0, 19).replace("T", " ")}  ${("+" + d.amount).padStart(13)} ${cur}  ${dim("tx " + short(d.tx))}`);
+    }
+    if (a.sessions.length) {
+      out("\n" + rule("sessions"));
+      for (const x of a.sessions) out(`  ${new Date(x.opened).toISOString().slice(0, 19).replace("T", " ")}  ${short(x.id)}  ${String(x.seconds ?? "-").padStart(5)} s  ${(x.paid ?? "-").padStart(9)}  ${x.worker}  ${dim(String(x.status).replace(/_/g, " "))}`);
+    }
+    out(a.trial ? `\n  ${dim("Try it:")} elapsen run --cloud --budget ${a.trial.replace(/0+$/, "")} -- echo hello\n` : "");
     return 0;
   }
 
@@ -223,26 +250,39 @@ async function main() {
     const max = f["max-budget"] ?? process.env.ELAPSEN_MAX_BUDGET ?? "0.10";
     if (rest[0] === "setup") {
       const args = ["-y", "elapsen", "mcp", ...(f["max-budget"] ? ["--max-budget", max] : [])];
-      console.log(`${bold("Claude Code")}\n  claude mcp add elapsen -- npx ${args.join(" ")}\n`);
-      console.log(`${bold("Claude Desktop")} ${dim("(claude_desktop_config.json)")} · ${bold("Cursor")} ${dim("(.cursor/mcp.json)")}`);
-      console.log(JSON.stringify({ mcpServers: { elapsen: { command: "npx", args } } }, null, 2));
-      console.log(`\n${dim(`account ${whoami().id} · node ${url} · cap ${max} USDC per run`)}`);
+      out(title("MCP setup"));
+      out(row("account", whoami().id));
+      out(row("node", host(url)));
+      out(row("cap", `${max} USDC`, "the most one run may cost") + "\n");
+      out(rule("Claude Code"));
+      out(`  claude mcp add elapsen -- npx ${args.join(" ")}\n`);
+      out(rule("Claude Desktop · Cursor"));
+      out(`  ${dim("claude_desktop_config.json or .cursor/mcp.json")}`);
+      console.log(JSON.stringify({ mcpServers: { elapsen: { command: "npx", args } } }, null, 2).replace(/^/gm, "  ") + "\n");
       return 0;
     }
     const { serve } = await import("../src/mcp.js");
-    if (process.stdin.isTTY) err(`${ok("✓")} elapsen MCP server on stdio · node ${url} · cap ${max} USDC per run\n  ${dim("this is meant to be started by an MCP client. To add it: elapsen mcp setup")}`);
+    if (process.stdin.isTTY) {
+      err(title("MCP server on stdio"));
+      err(row("node", host(url)));
+      err(row("cap", `${max} USDC`, "the most one run may cost"));
+      err(`\n  ${dim("An MCP client starts this for you. To add it:")} elapsen mcp setup\n`);
+    }
     await serve({ url, maxBudget: max });
     return 0;
   }
 
   if (cmd === "whoami") {
     const w = whoami();
-    console.log(`node ${w.id}\npub  ${w.pub}\nhome ${w.home}`);
+    out(title("whoami"));
+    out(row("account", w.id));
+    out(row("key", w.pub, "ed25519, public half"));
+    out(row("stored", home(w.home)) + "\n");
     return 0;
   }
 
-  err(red("✗"), `unknown command "${cmd}". Run elapsen --help`);
+  fail(`unknown command "${cmd}"`, "see elapsen --help");
   return 2;
 }
 
-main().then((code) => process.exit(code), (e) => { err(red("✗"), e.message); process.exit(1); });
+main().then((code) => process.exit(code), (e) => { fail(e.message); process.exit(1); });

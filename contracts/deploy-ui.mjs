@@ -26,10 +26,10 @@ const $=(i)=>document.getElementById(i),L=(m)=>{$('log').textContent+='\\n'+m;$(
 const ART=${JSON.stringify({ abi: art.abi, bytecode: art.bytecode })},USDC='${USDC}';let signer;
 fetch('/dep').then(r=>r.json()).then(d=>{if(d.vault){L('already deployed: vault '+d.vault+' · block '+d.block+' · owner '+d.owner);$('go').textContent='Deploy another vault'}});
 $('conn').onclick=async()=>{try{if(!window.ethereum)return L('no browser wallet found (install MetaMask or Rabby)');
- try{await ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x1237'}]})}catch(e){await ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0x1237',chainName:'Ink',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:['https://rpc-gel.inkonchain.com'],blockExplorerUrls:['https://explorer.inkonchain.com']}]})}
+ try{await ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0xdef1'}]})}catch(e){await ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0xdef1',chainName:'Ink',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:['https://rpc-gel.inkonchain.com'],blockExplorerUrls:['https://explorer.inkonchain.com']}]})}
  const p=new ethers.BrowserProvider(ethereum);signer=await p.getSigner();const n=await p.getNetwork(),me=await signer.getAddress(),bal=await p.getBalance(me);
  $('who').innerHTML='Wallet <b>'+me+'</b> · chain '+n.chainId+' · '+Number(ethers.formatEther(bal)).toFixed(5)+' ETH';
- if(n.chainId!==4663n)return L('switch the wallet to Ink (57073)');if(bal===0n)L('this wallet has no ETH for gas');$('go').disabled=false}catch(e){L('error: '+(e.shortMessage||e.message))}};
+ if(n.chainId!==57073n)return L('switch the wallet to Ink (57073)');if(bal===0n)L('this wallet has no ETH for gas');$('go').disabled=false}catch(e){L('error: '+(e.shortMessage||e.message))}};
 $('go').onclick=async()=>{try{const me=await signer.getAddress(),owner=$('owner').value.trim()||me;if(!ethers.isAddress(owner))return L('owner is not an address');
  $('go').disabled=true;L('→ deploy ElapsenVault(USDC, '+owner+') · confirm in wallet');
  const c=await new ethers.ContractFactory(ART.abi,ART.bytecode,signer).deploy(USDC,owner);L('  sent '+c.deploymentTransaction().hash);
